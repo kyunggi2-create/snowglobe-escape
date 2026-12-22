@@ -217,7 +217,7 @@ sup{font-size:.65em;line-height:0}
      act: 자물쇠 버튼에 쓸 말. needs: 먼저 열어야 하는 자물쇠. cooldown: 틀리면 다시 고를 수 없는 시간(초).
      q: 탈출 화면의 ‘다시 볼 문제’에 나올 문제 글. 단서를 다시 보지 않아도 풀 수 있게 쓴다. 비우면 prompt가 나온다.
    titles: 칭호. 힌트 없이 한 번에 연 자물쇠의 비율(%)이 앞의 수 이상이면 그 칭호를 준다. 큰 수부터 쓴다.
-   report: 구글 폼의 ‘미리 채워진 링크’. 넣으면 시작할 때, 새 장소에 갈 때, 탈출할 때 기록을 폼으로 한 줄씩 보낸다. 비우면 보내지 않는다.
+   report: 구글 폼의 ‘미리 채워진 링크’. 넣으면 시작할 때, 새 장소에 갈 때, 게임을 떠날 때, 탈출할 때 기록을 폼으로 한 줄씩 보낸다. 비우면 보내지 않는다.
    reportNote: report를 넣었을 때 시작 화면에 보여 줄 안내.
    식에서 a^2처럼 쓰면 2가 위첨자로 나온다. */
 const GAME={
@@ -225,7 +225,7 @@ const GAME={
  minutes:30,
  hintPenalty:60,
  titles:[[100,'스노볼 명탐정'],[60,'눈꽃 마을 해결사'],[30,'끈기 있는 탐험가'],[0,'포기를 모르는 모험가']],
- report:'',
+ report:'https://docs.google.com/forms/d/e/1FAIpQLSeB7uLRP4eIEnrqzGuM5ROun-prz6yYEmjeyLaJrQFiYqdluA/viewform?usp=pp_url&entry.204917806=',
  reportNote:'이름 대신 별명이나 번호를 쓰세요. 별명, 걸린 시간, 힌트와 오답 수가 선생님에게 전달됩니다.',
  rooms:[
  {id:'station',short:'기차역',name:'눈 내리는 기차역',scene:'station',
@@ -358,11 +358,16 @@ const flush=()=>{
  busy=true;
  fetch(rep.url,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({[rep.key]:out[0]})}).then(()=>{out.shift();keep();busy=false;flush()},()=>{busy=false});
 };
-const report=st=>{
+const mark=()=>[S.reached,total(S.hints),total(S.wrong)].join();
+const report=()=>{
  if(!rep||!S||!S.id)return;
- out.push([st,S.name.replace(/[\s|]+/g,' '),elapsed()+'초','힌트 '+total(S.hints),'오답 '+total(S.wrong),`자물쇠 ${Object.keys(S.solved).length}/${LOCK_N}`,R.flatMap(r=>r.locks).map(l=>`${l.title} ${S.hints[l.id]||0}-${S.wrong[l.id]||0}`).join(', '),'#'+S.id].join(' | '));
+ S.sent=mark();save();
+ out.push([S.end?'탈출':R[S.reached].short||R[S.reached].name,S.name.replace(/[\s|]+/g,' '),elapsed()+'초','힌트 '+total(S.hints),'오답 '+total(S.wrong),`자물쇠 ${Object.keys(S.solved).length}/${LOCK_N}`,R.flatMap(r=>r.locks).map(l=>`${l.title} ${S.hints[l.id]||0}-${S.wrong[l.id]||0}`).join(', '),'#'+S.id].join(' | '));
  keep();flush();
 };
+/* 새 장소에 닿기 전에 게임을 떠나도 그때까지의 힌트와 오답 수를 남긴다. */
+const leave=()=>{if(S&&!S.end&&S.sent!==mark())report()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
 addEventListener('online',flush);
 flush();
 if(rep){$('lb').textContent='별명';$('who').placeholder='예: 눈꽃토끼';$('rnote').textContent=GAME.reportNote||'';$('rnote').hidden=!GAME.reportNote}
@@ -805,7 +810,7 @@ const openLock=l=>{
 const solved=l=>{
  const r=R[S.room];S.solved[l.id]=1;fx.ok();
  const done=r.locks.every(x=>S.solved[x.id]),last=S.room===R.length-1;
- if(done&&last&&!S.end){S.end=Date.now();report('탈출')}
+ if(done&&last&&!S.end){S.end=Date.now();report()}
  save();
  dlg(`<div class="pop" aria-hidden="true">${OPEN}</div><p class="where">${esc(l.title)}</p><h3 id="dt">열렸다!</h3>${l.reward?`<p class="pr">${fmt(l.reward)}</p>`:''}${l.solve?`<details><summary>풀이 보기</summary><p class="sol">${fmt(l.solve)}</p></details>`:''}<div class="row">${done?`<button type="button" class="go" id="nx">${last?'스노볼 밖으로':esc(R[S.room+1].short||R[S.room+1].name)+'에 가 보기'}</button>`:'<button type="button" class="go" data-x>계속 살펴보기</button>'}</div>`,()=>{const nx=$('nx');if(nx)nx.onclick=next},render);
 };
@@ -833,7 +838,7 @@ const openNote=()=>{
  const parts=R.slice(0,S.reached+1).map(r=>{const cs=r.clues.filter(c=>S.found[c.id]);return cs.length?`<h4>${esc(r.name)}</h4>${cs.map(c=>`<p class="s">${esc(c.title)}</p>${card(c)}`).join('')}`:''}).join('');
  dlg(`<h3 id="dt">수첩</h3>${parts||'<p class="pr">아직 적어 둔 단서가 없다. 장면 속 반짝이는 물건을 눌러 보자.</p>'}<button type="button" class="go" data-x>닫기</button><button type="button" class="ghost" id="rs">처음부터 다시 하기</button>`,()=>{$('rs').onclick=askReset});
 };
-const askReset=()=>dlg(`<h3 id="dt">처음부터 다시 할까?</h3><p class="pr">지금까지 모은 단서와 기록이 지워진다.</p><div class="row"><button type="button" data-x>그만두기</button><button type="button" class="go" id="yes">다시 시작</button></div>`,()=>{$('yes').onclick=()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}close();showStart()}});
+const askReset=()=>dlg(`<h3 id="dt">처음부터 다시 할까?</h3><p class="pr">지금까지 모은 단서와 기록이 지워진다.</p><div class="row"><button type="button" data-x>그만두기</button><button type="button" class="go" id="yes">다시 시작</button></div>`,()=>{$('yes').onclick=()=>{leave();S=null;try{localStorage.removeItem(KEY)}catch(e){}close();showStart()}});
 
 /* 화면 */
 const show=id=>{['start','play','end'].forEach(x=>{$(x).hidden=x!==id});scrollTo(0,0)};
@@ -841,7 +846,7 @@ const showStart=()=>{show('start');const c=$('cont');c.hidden=!(S&&S.start&&!S.e
 const enter=i=>{
  const first=i>S.reached;
  S.room=i;S.reached=Math.max(S.reached,i);save();show('play');render();tick();
- if(first)report(R[i].short||R[i].name);
+ if(first)report();
  const r=R[i];
  if(!S.seen[r.id]){S.seen[r.id]=1;save();dlg(`<p class="where">장소 ${i+1} / ${R.length}</p><h3 id="dt">${esc(r.name)}</h3><p class="pr">${fmt(r.intro||'')}</p><button type="button" class="go" data-x>둘러보기</button>`)}
 };
@@ -887,7 +892,7 @@ const tick=()=>{
 setInterval(tick,1000);
 
 const finish=()=>{
- if(!S.end){S.end=Date.now();save();report('탈출')}
+ if(!S.end){S.end=Date.now();save();report()}
  show('end');
  const tot=Math.floor((S.end-S.start)/1000)+S.penalty;
  $('etitle').textContent=tot<=GAME.minutes*60?'자정 전에 탈출!':'자정을 넘겨 탈출';
@@ -902,7 +907,7 @@ const finish=()=>{
 };
 
 /* 이벤트 */
-$('f').addEventListener('submit',e=>{e.preventDefault();audio();S=fresh($('who').value.trim()||'이름 없는 탐험가');save();report('시작');enter(0)});
+$('f').addEventListener('submit',e=>{e.preventDefault();audio();S=fresh($('who').value.trim()||'이름 없는 탐험가');save();report();enter(0)});
 $('cont').onclick=()=>{audio();enter(S.room)};
 $('bNote').onclick=openNote;
 $('bHint').onclick=()=>openHints();
