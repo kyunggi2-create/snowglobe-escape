@@ -56,6 +56,9 @@ async function enter(page, l) {
   page.on('console', m => {
     if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text());
   });
+  // 게임에 구글 폼을 연결해 두었어도 시험 기록이 폼에 쌓이지 않게 가로챈다.
+  let sent = 0;
+  await page.route('https://docs.google.com/**', r => { sent++; return r.fulfill({ status: 200, body: '' }); });
   await page.goto('file://' + html);
   await page.waitForTimeout(800);
 
@@ -129,9 +132,11 @@ async function enter(page, l) {
   await shot('탈출 화면', true);
   const stats = await page.evaluate(() => [...document.querySelectorAll('#stats div')].map(d => d.innerText.replace(/\s*\n\s*/, ' ')).join(', '));
   console.log('탈출 화면 기록:', stats);
+  if (sent) console.log(`기록 전송: ${sent}줄 (시험이라 폼에는 보내지 않음)`);
+  if (game.report && !sent) errors.push('기록이 전송되지 않는다. report에 넣은 값이 구글 폼의 미리 채워진 링크인지 확인할 것');
   await browser.close();
   if (errors.length) {
-    console.log('스크립트 오류:\n' + errors.join('\n'));
+    console.log('오류:\n' + errors.join('\n'));
     process.exit(1);
   }
   const locks = rooms.reduce((a, r) => a + r.locks.length, 0);
