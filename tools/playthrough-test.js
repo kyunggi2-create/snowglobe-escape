@@ -57,6 +57,11 @@ async function enter(page, l) {
     if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text());
   });
   // 게임에 구글 폼을 연결해 두었어도 시험 기록이 폼에 쌓이지 않게 가로챈다.
+  // 게임은 화면을 떠난 뒤에도 끝까지 보내도록 keepalive를 켜 두는데, 그런 요청은 가로챌 수 없어서 시험할 때는 끈다.
+  await page.addInitScript(() => {
+    const send = window.fetch;
+    window.fetch = (url, opt) => send(url, { ...opt, keepalive: false });
+  });
   let sent = 0;
   await page.route('https://docs.google.com/**', r => { sent++; return r.fulfill({ status: 200, body: '' }); });
   await page.goto('file://' + html);

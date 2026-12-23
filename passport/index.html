@@ -67,7 +67,7 @@ input{font:inherit;font-size:17px;min-height:52px;border-radius:10px;border:1.5p
 #rooms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 #rooms button{padding:4px 0 5px;min-height:0;display:grid;justify-items:center;gap:1px;font-size:13px;line-height:1.3;background:none;border-color:transparent}
 #rooms button[aria-current=true]{background:var(--page);border-color:var(--line)}
-#rooms svg{width:52px;height:52px}
+#rooms svg{width:100%;max-width:52px;height:52px}
 #tools{display:flex;gap:8px}
 #tools button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
 #tools svg{width:22px;height:22px}
@@ -167,7 +167,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .slots{display:flex;justify-content:center;gap:7px}
 .slots span{width:52px;height:64px;border-radius:8px;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;font:800 36px/1 var(--t)}
 .slots.six span{width:44px;height:56px;font:700 32px/1 'Noto Sans KR',sans-serif}
-.slots.six span:nth-child(3){margin-right:12px}
+.slots.pc span:nth-child(3){margin-right:12px}
 .keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .keys button{padding:0;font-size:18px;min-height:46px}
 .keys [data-k=del]{grid-column:span 2/-1;font-size:15px}
@@ -513,10 +513,15 @@ const wins=(x,y,w,h,s,c='#ffd98a')=>{let o='';for(let j=0;j*13+17<=h;j++)for(let
 const pine=(x,y,h,a='#2c6b4b',b='#1f5239')=>{const w=h*.3;return `<rect x="${x-2}" y="${y-h*.1}" width="4" height="${h*.1}" fill="#5a3a22"/>`+[[.1,1],[.36,.78],[.62,.54]].map(([k,q])=>`<path d="M${x} ${(y-h*(k+.38)).toFixed(1)}L${(x+w*q).toFixed(1)} ${(y-h*k).toFixed(1)}H${(x-w*q).toFixed(1)}z" fill="${a}"/><path d="M${x} ${(y-h*(k+.38)).toFixed(1)}L${(x+w*q).toFixed(1)} ${(y-h*k).toFixed(1)}H${x}z" fill="${b}"/>`).join('')};
 const singer=(x,y,coat,hat,scarf)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="1" rx="16" ry="3.500" fill="#b4bedb"/><path d="M-14 0L-10.500-34Q0-43 10.500-34L14 0z" fill="${coat}"/><path d="M3-39Q8-38 10.500-34L14 0H5z" fill="#000" opacity=".14"/><circle cx="0" cy="-48" r="11.500" fill="#f4cfb2"/><path d="M-12.500-51a12.500 12.500 0 0 1 25 0z" fill="${hat}"/><rect x="-13.500" y="-54" width="27" height="5" rx="2.500" fill="#fff"/><circle cx="0" cy="-65" r="3.600" fill="#fff"/><rect x="-11" y="-39.500" width="22" height="7" rx="3.500" fill="${scarf}"/><circle cx="-4" cy="-48" r="1.400" fill="#2a1a10"/><circle cx="4" cy="-48" r="1.400" fill="#2a1a10"/><circle cx="-7" cy="-44.500" r="1.900" fill="#ee9b90"/><circle cx="7" cy="-44.500" r="1.900" fill="#ee9b90"/><ellipse cx="0" cy="-42.800" rx="2.300" ry="2.800" fill="#7c2020"/><path d="M-11-27l11 3 11-3v14l-11 3-11-3z" fill="#fffaf0"/><path d="M0-24v14M-8-22l5 1.500M-8-18l5 1.500M8-22l-5 1.500M8-18l-5 1.500" stroke="#b9a676" stroke-width="1"/></g>`;
 const skater=(x,y,c,f=1)=>`<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M-1-9l-5 8M1-9l6 7" stroke="#22304f" stroke-width="2.600" stroke-linecap="round"/><path d="M-9 0h6M5-1h6" stroke="#5d6d96" stroke-width="1.300"/><path d="M-4-20h8l1 12h-10z" fill="${c}"/><path d="M-4-18l-7 4M4-18l7-3" stroke="${c}" stroke-width="2.800" stroke-linecap="round"/><circle cx="0" cy="-24.500" r="4.200" fill="#f4cfb2"/><path d="M-4.500-25.500a4.500 4.500 0 0 1 9 0z" fill="#22304f"/></g>`;
+/* 그림이 문제의 설정과 자물쇠 상태를 따라가게 한다. */
+const isOpen=(r,at)=>{const l=r.locks.find(x=>x.at===at);return !!(S&&l&&S.solved[l.id])};
+const clockAt=(t,d)=>{const a=String([].concat(t)[0]).split(':').map(Number);return a.length===2&&a.every(Number.isFinite)?a:d};
 const cloud=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#fff"><ellipse cx="0" cy="0" rx="22" ry="8"/><circle cx="-8" cy="-6" r="9"/><circle cx="6" cy="-8" r="11"/></g>`;
 
 const SCENES={
-london:()=>`
+london:r=>{
+ const k=r.locks.find(l=>l.at==='clock')||{},a=clockAt(k.start,[3,0]),b=clockAt(k.answer,[8,5]);
+ return `
 <rect width="400" height="300" fill="url(#gDusk)"/>
 <g fill="#fff"><circle cx="112" cy="30" r="1.300"/><circle cx="140" cy="64" r="1"/><circle cx="160" cy="24" r="1.200"/><circle cx="232" cy="40" r="1"/><circle cx="252" cy="18" r="1.300"/><circle cx="386" cy="34" r="1"/><circle cx="98" cy="80" r="1"/></g>
 <circle cx="200" cy="72" r="25" fill="#fdf1cf"/><circle cx="191" cy="64" r="4.500" fill="#eedcad"/><circle cx="208" cy="80" r="3" fill="#eedcad"/>
@@ -537,7 +542,7 @@ london:()=>`
  <rect x="275" y="58" width="90" height="7" fill="#f0d6a2"/>
  <rect x="279" y="65" width="82" height="76" fill="#d6af70"/><rect x="343" y="65" width="18" height="76" fill="#b0874d"/>
  <circle cx="320" cy="103" r="35" fill="#2a2f3d"/><circle cx="320" cy="103" r="31" fill="#fff6dc"/>${ticks(320,103,31,2.4)}
- <g class="shut">${hands(320,103,3,0,31,.55)}</g><g class="opened">${hands(320,103,8,5,31,.55)}</g><circle cx="320" cy="103" r="2.800" fill="#1f2a4a"/>
+ <g class="shut">${hands(320,103,a[0],a[1],31,.55)}</g><g class="opened">${hands(320,103,b[0],b[1],31,.55)}</g><circle cx="320" cy="103" r="2.800" fill="#1f2a4a"/>
  <rect x="275" y="140" width="90" height="7" fill="#f0d6a2"/>
 </g>
 <rect x="285" y="147" width="70" height="95" fill="#c89e60"/><rect x="341" y="147" width="14" height="95" fill="#a27c45"/>
@@ -568,10 +573,10 @@ london:()=>`
  <path d="M252 246v-15l11-3v15" stroke="#1f2a4a" stroke-width="2" fill="none"/><circle cx="249.500" cy="246" r="3.400" fill="#1f2a4a"/><circle cx="260.500" cy="243" r="3.400" fill="#1f2a4a"/>
  <path d="M243 256h28M242 263h22" stroke="#b9a676" stroke-width="2.500"/>
 </g>
-<g data-snow="34" data-x="0" data-w="400"></g>`,
+<g data-snow="34" data-x="0" data-w="400"></g>`},
 
-newyork:()=>{
- const L=[[193,82],[208,88],[184,104],[203,110],[219,104],[176,132],[195,128],[213,134],[228,128],[168,156],[188,160],[208,156],[227,162],[236,152],[160,184],[180,188],[200,184],[220,190],[240,184],[152,206],[173,210],[195,207],[217,211],[240,207],[249,204]],C=['#ffd45a','#ff7a7a','#7fd0ff','#ffffff','#ff9ad5'],glad=!!(S&&S.solved['newyork.starbox']);
+newyork:r=>{
+ const L=[[193,82],[208,88],[184,104],[203,110],[219,104],[176,132],[195,128],[213,134],[228,128],[168,156],[188,160],[208,156],[227,162],[236,152],[160,184],[180,188],[200,184],[220,190],[240,184],[152,206],[173,210],[195,207],[217,211],[240,207],[249,204]],C=['#ffd45a','#ff7a7a','#7fd0ff','#ffffff','#ff9ad5'],glad=isOpen(r,'starbox');
  return `
 <rect width="400" height="300" fill="url(#gCity)"/>
 <g fill="#fff" opacity=".8"><circle cx="120" cy="26" r="1.200"/><circle cx="154" cy="54" r="1"/><circle cx="244" cy="30" r="1.200"/><circle cx="284" cy="52" r="1"/><circle cx="16" cy="40" r="1.100"/><circle cx="388" cy="60" r="1"/></g>
@@ -711,8 +716,8 @@ ${cloud(150,38,1)}${cloud(286,28,.8)}${cloud(232,66,.6)}
  <g class="opened"><path d="M206 238l8-26q1-4 5-4h50q4 0 5 4l6 26z" fill="#fff" stroke="#c6d2dc" stroke-width="1.500"/><path d="M212 240h62l-6-18h-50z" fill="#bfeaf6"/><g fill="#fff"><circle cx="226" cy="232" r="4"/><circle cx="242" cy="228" r="5"/><circle cx="258" cy="232" r="4"/><circle cx="232" cy="206" r="2.500"/><circle cx="252" cy="200" r="2.500"/><circle cx="244" cy="212" r="2"/></g></g>
 </g>`,
 
-northpole:()=>{
- const on=!!(S&&S.solved.deer),T=[[12,0],[7,0],[5,0],[11,0]],P=[[42,68],[88,68],[42,108],[88,108]];
+northpole:r=>{
+ const on=isOpen(r,'deer'),T=((r.clues.find(c=>c.at==='clocks')||{}).list||[[0,12],[0,7],[0,5],[0,11]]).slice(0,4).map(x=>[x[1],0]),P=[[42,68],[88,68],[42,108],[88,108]];
  return `
 <rect width="400" height="300" fill="url(#gPole)"/>
 <g fill="#fff"><circle cx="146" cy="22" r="1.300"/><circle cx="190" cy="48" r="1"/><circle cx="232" cy="18" r="1.200"/><circle cx="268" cy="60" r="1"/><circle cx="300" cy="24" r="1.400"/><circle cx="352" cy="44" r="1"/><circle cx="384" cy="18" r="1.200"/><circle cx="12" cy="24" r="1.200"/><circle cx="166" cy="88" r="1"/><circle cx="292" cy="96" r="1"/></g>
@@ -724,7 +729,7 @@ northpole:()=>{
  <rect class="hit" x="6" y="26" width="120" height="114"/>
  <path d="M6 46L65 22l59 24z" fill="#c9202c"/><path d="M4 48L65 23l61 25-2 4L65 30 6 52z" fill="#fff"/>
  <rect x="14" y="46" width="102" height="90" rx="4" fill="#4a3a94"/><rect x="14" y="46" width="102" height="90" rx="4" fill="none" stroke="#2f2468" stroke-width="3"/>
- ${P.map(([x,y],i)=>`<circle cx="${x}" cy="${y+2}" r="18" fill="#2f2468"/><circle cx="${x}" cy="${y+2}" r="15.500" fill="${on?'#fff6dc':'#6f64a8'}"/>${on?ticks(x,y+2,15.5,1.4)+hands(x,y+2,T[i][0],T[i][1],15.5,.38):''}`).join('')}
+ ${P.slice(0,T.length).map(([x,y],i)=>`<circle cx="${x}" cy="${y+2}" r="18" fill="#2f2468"/><circle cx="${x}" cy="${y+2}" r="15.500" fill="${on?'#fff6dc':'#6f64a8'}"/>${on?ticks(x,y+2,15.5,1.4)+hands(x,y+2,T[i][0],T[i][1],15.5,.38):''}`).join('')}
 </g>
 <g data-hot="gate" class="hot">
  <rect class="hit" x="302" y="84" width="96" height="156"/>
@@ -848,7 +853,7 @@ const AZ=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],N9=[...'1234567890'];
 const keyLock=(l,ks)=>{
  let s='';const n=l.len||4;
  const draw=()=>{$('sl').innerHTML=Array.from({length:n},(_,i)=>`<span>${esc(s[i]||'')}</span>`).join('')};
- return{html:`<div class="slots${n>4?' six':''}" id="sl" aria-live="polite"></div><div class="keys">${ks.map(k=>k==='del'?'<button type="button" data-k="del">지우기</button>':`<button type="button" data-k="${k}"${/\d/.test(k)&&ks.length>12?' class="num"':''}>${k}</button>`).join('')}</div><button type="button" class="go" id="try">${esc(l.button||'열어 보기')}</button>`,
+ return{html:`<div class="slots${n>4?' six':''}${l.type==='code'?' pc':''}" id="sl" aria-live="polite"></div><div class="keys">${ks.map(k=>k==='del'?'<button type="button" data-k="del">지우기</button>':`<button type="button" data-k="${k}"${/\d/.test(k)&&ks.length>12?' class="num"':''}>${k}</button>`).join('')}</div><button type="button" class="go" id="try">${esc(l.button||'열어 보기')}</button>`,
  mount:sub=>{
   draw();
   const press=k=>{if(k==='del')s=s.slice(0,-1);else if(s.length<n)s+=k;draw();fx.tick()};
@@ -895,7 +900,7 @@ const openLock=l=>{
    if(l.len&&norm(val).length<l.len){msg('빈칸을 모두 채워야 한다.');return}
    S.wrong[l.id]=(S.wrong[l.id]||0)+1;fx.no();
    const lk=$('lk');lk.classList.remove('shake');void lk.offsetWidth;lk.classList.add('shake');
-   said=(l.near||{})[norm(val)]||'';
+   said=(Object.entries(l.near||{}).find(([k])=>norm(k)===norm(val))||[])[1]||'';
    if(l.cooldown){S.cool[l.id]=Date.now()+l.cooldown*1000;freeze()}else msg(said||NO[Math.floor(Math.random()*NO.length)]);
    save();
   };
@@ -961,6 +966,7 @@ const render=()=>{
  if(!S||$('play').hidden)return;
  const r=R[S.room],last=S.room===R.length-1;
  $('rt').textContent=r.en||r.name;$('rk').textContent=r.en?r.name:'';
+ $('rooms').style.gridTemplateColumns=`repeat(${Math.min(6,Math.max(5,R.length))},minmax(0,1fr))`;
  $('rooms').innerHTML=R.map((x,i)=>`<button type="button" data-r="${i}"${i>S.reached?' disabled':''} aria-current="${i===S.room}">${x.stamp?stamp(x.stamp,cleared(x)):HOMEICON}${esc(x.short||x.name)}</button>`).join('');
  $('scene').innerHTML=`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="group" aria-label="${esc(r.name)}">${(SCENES[r.scene]||auto)(r)}</svg>`;
  const svg=$('scene').firstElementChild,shown=new Set();let sp='';
