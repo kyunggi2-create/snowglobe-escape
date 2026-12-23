@@ -4,6 +4,8 @@
 
 게임 주소: https://kyunggi2-create.github.io/snowglobe-escape/
 
+영어 문제로만 이루어진 두 번째 게임 Christmas Passport는 `passport` 폴더에 있습니다. 소개는 이 문서 끝의 ‘Christmas Passport’에 있습니다.
+
 ## 장소와 문제
 
 | 장소 | 자물쇠 | 문제 |
@@ -28,6 +30,8 @@
 |---|---|
 | `index.html` | 게임 전체. 이 파일 하나만 있으면 실행됩니다 |
 | `문제-바꾸는-방법.md` | 문제, 정답, 힌트, 장소를 바꾸는 방법 |
+| `passport/index.html` | Christmas Passport 게임 전체 |
+| `passport/문제-바꾸는-방법.md` | Christmas Passport의 문제를 바꾸는 방법 |
 | `tools/playthrough-test.js` | 설정을 읽어 끝까지 자동으로 풀어 보는 테스트 |
 | `tools/contact-sheet.py` | 캡처 여러 장을 한 장으로 이어 붙이는 도구 |
 
@@ -57,3 +61,26 @@ node tools/playthrough-test.js index.html
 - 글꼴은 Google Fonts(Jua)와 jsDelivr(Pretendard)에서 받아 옵니다. 인터넷이 없으면 기기 기본 글꼴로 보입니다.
 - 별명, 걸린 시간, 힌트와 오답 수가 선생님의 구글 폼으로 전송됩니다. 게임 안에는 순위표가 없습니다.
 - 이 게임을 가져다 쓸 때는 `index.html`의 `report`를 자기 폼 링크로 바꾸거나 비워야 학생 기록이 섞이지 않습니다. 방법은 `문제-바꾸는-방법.md`의 ‘기록 모으기’에 있습니다.
+
+## Christmas Passport
+
+할머니의 낡은 여권 속에 갇힌 학생이 다섯 곳을 돌며 도장을 모아 집으로 돌아오는 휴대폰용 방탈출 게임입니다. 단서와 문제는 영어로, 이야기와 힌트와 풀이는 우리말로 나옵니다. 중학교 2학년 수준이고 제한 시간은 30분입니다.
+
+게임 주소: https://kyunggi2-create.github.io/snowglobe-escape/passport/
+
+| 장소 | 자물쇠 | 영어와 문화 |
+|---|---|---|
+| 런던 | 시계 바늘 맞추기 | 시각을 나타내는 말, 캐럴 The Twelve Days of Christmas |
+| 뉴욕 | 알파벳 키패드 | 영국 영어와 미국 영어 |
+| 밴쿠버 | 알파벳과 숫자 키패드 | 캐나다 우편 번호, 산타의 주소 |
+| 시드니 | 다이얼 | 문맥으로 짐작하는 호주 영어, 여름에 맞는 크리스마스 |
+| 북극 | 순록 고르기, 알파벳 키패드 | 비교급과 최상급, 도시마다 다른 크리스마스 시작 시각 |
+
+- 단서 카드의 ‘들어 보기’를 누르면 휴대폰에 있는 영어 목소리가 글을 읽어 줍니다. 영어 목소리가 없는 휴대폰에서는 버튼이 나오지 않습니다.
+- 자물쇠를 열 때마다 영어 농담이 하나씩 나옵니다.
+- 탈출 화면에는 ‘다시 볼 문제’와 함께 장소별로 만난 표현이 정리되어 나옵니다.
+- 기록은 스노볼 탈출과 같은 구글 폼으로 들어가고, 줄 맨 앞에 `CP`가 붙습니다.
+
+```bash
+node tools/playthrough-test.js passport/index.html
+```

@@ -1,4 +1,4 @@
-// 스노볼 탈출 전체 풀이 테스트
+// 방탈출 게임 전체 풀이 테스트. 스노볼 탈출과 Christmas Passport에 모두 쓴다.
 // 게임 파일의 GAME 설정을 읽어 단서를 모두 열고 정답을 넣어 끝까지 풀어 본다.
 // 문제를 바꾼 게임에도 그대로 쓸 수 있다. 정답에 자물쇠가 열리지 않거나 스크립트 오류가 나면 실패로 끝난다.
 //
@@ -33,7 +33,7 @@ async function enter(page, l) {
       if (k < 0) throw new Error(`${l.title}: 다이얼에 없는 글자 ${a[i]}`);
       for (let j = 0; j < k; j++) await page.click(`#lk [data-w="${i}"][data-d="1"]`);
     }
-  } else if (l.type === 'keypad' || l.type === 'letters') {
+  } else if (l.type === 'keypad' || l.type === 'letters' || l.type === 'code') {
     for (const k of norm(ans)) await page.click(`#lk [data-k="${k}"]`);
   } else if (l.type === 'clock') {
     const toMin = s => { const [h, m] = String(s).split(':').map(Number); return (h % 12) * 60 + m; };
