@@ -4,7 +4,7 @@
 
 게임 주소: https://kyunggi2-create.github.io/snowglobe-escape/
 
-영어 문제로만 이루어진 두 번째 게임 Christmas Passport는 `passport` 폴더에 있습니다. 소개는 이 문서 끝의 ‘Christmas Passport’에 있습니다.
+영어로 푸는 게임이 두 개 더 있습니다. Christmas Passport는 `passport` 폴더에, One Eye Open은 `blackcat` 폴더에 있습니다. 두 게임의 소개는 이 문서 뒤쪽에 있습니다.
 
 ## 장소와 문제
 
@@ -32,6 +32,7 @@
 | `문제-바꾸는-방법.md` | 문제, 정답, 힌트, 장소를 바꾸는 방법 |
 | `passport/index.html` | Christmas Passport 게임 전체 |
 | `passport/문제-바꾸는-방법.md` | Christmas Passport의 문제를 바꾸는 방법 |
+| `blackcat/index.html` | One Eye Open 게임 전체 |
 | `tools/playthrough-test.js` | 설정을 읽어 끝까지 자동으로 풀어 보는 테스트 |
 | `tools/contact-sheet.py` | 캡처 여러 장을 한 장으로 이어 붙이는 도구 |
 
@@ -84,3 +85,21 @@ node tools/playthrough-test.js index.html
 ```bash
 node tools/playthrough-test.js passport/index.html
 ```
+
+## One Eye Open
+
+에드거 앨런 포의 단편 The Black Cat(1843)을 바탕으로 만든 휴대폰용 영어 방탈출 게임입니다. 학생은 눈이 하나뿐인 검은 고양이가 되어 벽 뒤에 갇힌 채로 시작하고, 기억을 거슬러 올라가며 글자를 모아 목소리를 되찾습니다. 이야기와 단서와 문제는 영어로, 힌트와 풀이와 낱말 뜻은 우리말로 나옵니다. 고등학교 1학년 수준이고 제한 시간은 30분입니다.
+
+게임 주소: https://kyunggi2-create.github.io/snowglobe-escape/blackcat/
+
+| 장소 | 자물쇠 | 익히는 영어 |
+|---|---|---|
+| 서재 | 다이얼 | 편지, 시간표, 영수증을 맞추어 읽기 |
+| 여관 | 알파벳 키패드 | 고양이가 나오는 관용 표현 |
+| 불탄 집 | 알파벳 키패드 | 위치와 방향을 나타내는 말 |
+| 옛집 | 다이얼 | before, as soon as, just before, not until |
+| 벽 뒤 | 알파벳 키패드, 보기 고르기 | from the newest to the oldest, while, once, as soon as |
+
+- 이야기 글은 ‘우리말로 보기’를 누르면 뜻을 볼 수 있습니다.
+- 원작에서 고양이와 사람을 해치는 장면은 넣지 않았고, 결말도 원작과 다릅니다.
+- 학생 기록은 어디에도 보내지 않습니다. 모으려면 `blackcat/index.html`의 `report`에 자기 구글 폼의 ‘미리 채워진 링크’를 넣습니다.
