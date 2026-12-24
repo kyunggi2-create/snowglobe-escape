@@ -4,7 +4,7 @@
 
 게임 주소: https://kyunggi2-create.github.io/snowglobe-escape/
 
-영어로 푸는 게임이 두 개 더 있습니다. Christmas Passport는 `passport` 폴더에, One Eye Open은 `blackcat` 폴더에 있습니다. 두 게임의 소개는 이 문서 뒤쪽에 있습니다.
+영어로 푸는 게임이 세 개 더 있습니다. Christmas Passport는 `passport` 폴더에, One Eye Open은 `blackcat` 폴더에, 새벽 네 시의 노크는 `knocking` 폴더에 있습니다. 세 게임의 소개는 이 문서 뒤쪽에 있습니다.
 
 ## 장소와 문제
 
@@ -33,6 +33,8 @@
 | `passport/index.html` | Christmas Passport 게임 전체 |
 | `passport/문제-바꾸는-방법.md` | Christmas Passport의 문제를 바꾸는 방법 |
 | `blackcat/index.html` | One Eye Open 게임 전체 |
+| `knocking/index.html` | 새벽 네 시의 노크 게임 전체 |
+| `knocking/fonts-license` | 새벽 네 시의 노크에 든 글꼴의 사용 허가서 |
 | `tools/playthrough-test.js` | 설정을 읽어 끝까지 자동으로 풀어 보는 테스트 |
 | `tools/contact-sheet.py` | 캡처 여러 장을 한 장으로 이어 붙이는 도구 |
 
@@ -103,3 +105,15 @@ node tools/playthrough-test.js passport/index.html
 - 이야기 글은 ‘우리말로 보기’를 누르면 뜻을 볼 수 있습니다.
 - 원작에서 고양이와 사람을 해치는 장면은 넣지 않았고, 결말도 원작과 다릅니다.
 - 학생 기록은 어디에도 보내지 않습니다. 모으려면 `blackcat/index.html`의 `report`에 자기 구글 폼의 ‘미리 채워진 링크’를 넣습니다.
+
+## 새벽 네 시의 노크
+
+에드거 앨런 포의 단편을 영어로 읽으며 모둠이 함께 푸는 추리 게임입니다. 학생은 새벽에 비명 신고를 받은 경관이 되어 집 안 다섯 곳을 조사하고, 증거로 거짓말을 반박한 뒤 영어로 판결문을 씁니다. 고등학교 영어 수업에 맞추어 만들었고, 원작의 제목은 마지막 장면에서 나옵니다.
+
+게임 주소: https://kyunggi2-create.github.io/snowglobe-escape/knocking/
+
+- 교실에서 하는 방식과 학교 곳곳에서 카드를 찾는 방식 가운데 하나를 고릅니다.
+- 카드를 찾는 방식에는 인쇄한 단서 카드가 필요합니다. 카드에 정답이 있어 이 저장소에는 넣지 않았습니다.
+- 글꼴과 그림이 파일 하나에 들어 있어 `knocking/index.html`을 내려받으면 인터넷이 없어도 열립니다.
+- 팀 이름과 판결문은 게임을 연 브라우저에만 저장되고 밖으로 보내지 않습니다.
+- 글꼴은 Hahmlet, Rozha One, Libre Caslon Text이고 모두 SIL Open Font License 1.1을 따릅니다.
