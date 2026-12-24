@@ -2,7 +2,9 @@
 
 크리스마스 이브에 스노볼 속 작은 마을에 갇힌 학생이 단서를 모아 자물쇠를 열고 빠져나오는 휴대폰용 방탈출 게임입니다. 중학교 1~2학년 수준의 수학과 논리 문제로 이루어져 있고, 30분 안팎이면 끝납니다.
 
-게임 주소: https://kyunggi2-create.github.io/snowglobe-escape/
+게임 주소: https://kyunggi2-create.github.io/snowglobe-escape/share/
+
+누구나 쓸 수 있는 공개용 주소입니다. 학생 기록을 어디에도 보내지 않고, 푸는 과정은 학생이 쓴 기기의 브라우저에만 저장합니다. 끝에 `share/`가 없는 주소는 게임을 만든 선생님의 수업용입니다. 수업용 주소로 풀면 학생의 별명과 푼 기록이 그 선생님의 구글 폼으로 들어가므로, 다른 학교에서는 공개용 주소를 써 주세요.
 
 영어로 푸는 게임이 세 개 더 있습니다. Christmas Passport는 `passport` 폴더에, One Eye Open은 `blackcat` 폴더에, 새벽 네 시의 노크는 `knocking` 폴더에 있습니다. 세 게임의 소개는 이 문서 뒤쪽에 있습니다.
 
@@ -28,9 +30,11 @@
 
 | 파일 | 내용 |
 |---|---|
-| `index.html` | 게임 전체. 이 파일 하나만 있으면 실행됩니다 |
+| `index.html` | 게임 전체. 이 파일 하나만 있으면 실행됩니다. 기록을 구글 폼으로 보내는 수업용입니다 |
+| `share/index.html` | 기록을 보내지 않는 공개용 |
 | `문제-바꾸는-방법.md` | 문제, 정답, 힌트, 장소를 바꾸는 방법 |
-| `passport/index.html` | Christmas Passport 게임 전체 |
+| `passport/index.html` | Christmas Passport 게임 전체. 기록을 구글 폼으로 보내는 수업용입니다 |
+| `passport/share/index.html` | Christmas Passport의 기록을 보내지 않는 공개용 |
 | `passport/문제-바꾸는-방법.md` | Christmas Passport의 문제를 바꾸는 방법 |
 | `blackcat/index.html` | One Eye Open 게임 전체 |
 | `knocking/index.html` | 새벽 네 시의 노크 게임 전체 |
@@ -62,14 +66,17 @@ node tools/playthrough-test.js index.html
 
 - 정답이 `index.html` 안에 그대로 적혀 있습니다.
 - 글꼴은 Google Fonts(Jua)와 jsDelivr(Pretendard)에서 받아 옵니다. 인터넷이 없으면 기기 기본 글꼴로 보입니다.
-- 별명, 걸린 시간, 힌트와 오답 수가 선생님의 구글 폼으로 전송됩니다. 게임 안에는 순위표가 없습니다.
-- 이 게임을 가져다 쓸 때는 `index.html`의 `report`를 자기 폼 링크로 바꾸거나 비워야 학생 기록이 섞이지 않습니다. 방법은 `문제-바꾸는-방법.md`의 ‘기록 모으기’에 있습니다.
+- 수업용 주소에서는 별명, 걸린 시간, 힌트와 오답 수가 선생님의 구글 폼으로 전송됩니다. 공개용 주소에서는 아무것도 보내지 않습니다. 게임 안에는 순위표가 없습니다.
+- 이 게임을 가져다 쓸 때는 폼 주소가 비어 있는 `share/index.html`을 내려받습니다. 학생 기록을 받으려면 `report`에 자기 폼 링크를 넣습니다. 방법은 `문제-바꾸는-방법.md`의 ‘기록 모으기’에 있습니다.
+- 수업용 파일과 공개용 파일은 `report`와 `KEY` 두 줄만 다릅니다. 문제를 고칠 때는 두 파일을 함께 고칩니다.
 
 ## Christmas Passport
 
 할머니의 낡은 여권 속에 갇힌 학생이 다섯 곳을 돌며 도장을 모아 집으로 돌아오는 휴대폰용 방탈출 게임입니다. 단서와 문제는 영어로, 이야기와 힌트와 풀이는 우리말로 나옵니다. 중학교 2학년 수준이고 제한 시간은 30분입니다.
 
-게임 주소: https://kyunggi2-create.github.io/snowglobe-escape/passport/
+게임 주소: https://kyunggi2-create.github.io/snowglobe-escape/passport/share/
+
+기록을 보내지 않는 공개용 주소입니다. 끝에 `share/`가 없는 주소는 게임을 만든 선생님의 수업용입니다.
 
 | 장소 | 자물쇠 | 영어와 문화 |
 |---|---|---|
@@ -82,7 +89,7 @@ node tools/playthrough-test.js index.html
 - 단서 카드의 ‘들어 보기’를 누르면 휴대폰에 있는 영어 목소리가 글을 읽어 줍니다. 영어 목소리가 없는 휴대폰에서는 버튼이 나오지 않습니다.
 - 자물쇠를 열 때마다 영어 농담이 하나씩 나옵니다.
 - 탈출 화면에는 ‘다시 볼 문제’와 함께 장소별로 만난 표현이 정리되어 나옵니다.
-- 기록은 이 게임 전용 구글 폼으로 들어가고, 줄 맨 앞에 `CP`가 붙습니다.
+- 수업용 주소의 기록은 이 게임 전용 구글 폼으로 들어가고, 줄 맨 앞에 `CP`가 붙습니다. 공개용 주소에서는 기록을 보내지 않습니다.
 
 ```bash
 node tools/playthrough-test.js passport/index.html
