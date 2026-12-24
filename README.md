@@ -36,7 +36,8 @@
 | `passport/index.html` | Christmas Passport 게임 전체. 기록을 구글 폼으로 보내는 수업용입니다 |
 | `passport/share/index.html` | Christmas Passport의 기록을 보내지 않는 공개용 |
 | `passport/문제-바꾸는-방법.md` | Christmas Passport의 문제를 바꾸는 방법 |
-| `blackcat/index.html` | One Eye Open 게임 전체 |
+| `blackcat/index.html` | One Eye Open 게임 전체. 기록을 보내지 않는 공개용입니다 |
+| `blackcat/class/index.html` | One Eye Open의 기록을 구글 폼으로 보내는 수업용 |
 | `knocking/index.html` | 새벽 네 시의 노크 게임 전체 |
 | `knocking/fonts-license` | 새벽 네 시의 노크에 든 글꼴의 사용 허가서 |
 | `tools/playthrough-test.js` | 설정을 읽어 끝까지 자동으로 풀어 보는 테스트 |
@@ -101,6 +102,8 @@ node tools/playthrough-test.js passport/index.html
 
 게임 주소: https://kyunggi2-create.github.io/snowglobe-escape/blackcat/
 
+기록을 보내지 않는 공개용 주소입니다. 끝에 `class/`가 붙은 주소는 게임을 만든 선생님의 수업용입니다. 수업용 주소로 풀면 학생의 별명과 푼 기록이 그 선생님의 구글 폼으로 들어가므로, 다른 학교에서는 공개용 주소를 써 주세요.
+
 | 장소 | 자물쇠 | 익히는 영어 |
 |---|---|---|
 | 서재 | 다이얼 | 편지, 시간표, 영수증을 맞추어 읽기 |
@@ -111,7 +114,8 @@ node tools/playthrough-test.js passport/index.html
 
 - 이야기 글은 ‘우리말로 보기’를 누르면 뜻을 볼 수 있습니다.
 - 원작에서 고양이와 사람을 해치는 장면은 넣지 않았고, 결말도 원작과 다릅니다.
-- 학생 기록은 어디에도 보내지 않습니다. 모으려면 `blackcat/index.html`의 `report`에 자기 구글 폼의 ‘미리 채워진 링크’를 넣습니다.
+- 수업용 주소의 기록은 이 게임 전용 구글 폼으로 들어가고, 줄 맨 앞에 `BC`가 붙습니다. 공개용 주소에서는 기록을 보내지 않습니다. 자기 학생의 기록을 모으려면 `blackcat/index.html`을 내려받아 `report`에 자기 구글 폼의 ‘미리 채워진 링크’를 넣습니다.
+- 수업용 파일과 공개용 파일은 `report`와 `KEY` 두 줄만 다릅니다. 문제를 고칠 때는 두 파일을 함께 고칩니다.
 
 ## 새벽 네 시의 노크
 
