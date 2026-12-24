@@ -189,6 +189,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 #toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--cream);color:#1d1922;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20;width:max-content;max-width:calc(100% - 32px)}
 #toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.aim,.gd{font-size:16px;line-height:1.65;font-family:'Noto Sans KR',system-ui,sans-serif}.aim{background:var(--sf);border-radius:10px;padding:12px 14px}.aim b,.gd b{display:block;color:var(--eye)}#box .aim b,#box .gd b{color:var(--red)}.gd{margin:0;padding:0 0 0 1.4em;list-style:decimal;display:grid;gap:10px}.how .sol{font-size:16px;line-height:1.65}.why .wt{font-weight:700;margin:14px 0 6px;font-size:16px}.wy{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:16px;line-height:1.6}.wy b{display:block}.wm{font-size:16px;line-height:1.6;margin:0}.sl{display:flex;gap:10px;align-items:center}.sl p{flex:1 1 0;min-width:0;margin:0}.sl button{flex:none;min-height:40px;padding:0 12px;font-size:15px}
 </style>
 </head>
 <body>
@@ -225,11 +226,13 @@ Close your eye. Remember who you are.</p>
   <details class="ko"><summary>우리말로 보기</summary><p class="sol">어둡다. 너는 눈이 하나뿐인 검은 고양이이고, 이 집 부인과 함께 벽돌 벽 뒤에 갇혀 있다. 부인은 살아 있지만 힘이 없어 도와 달라고 소리치지 못한다.
 경찰이 위층에 와 있고, 30분 뒤에 떠난다. 울어 보려 해도 소리가 나오지 않는다.
 눈을 감아라. 네가 누구인지 기억해 내라.</p></details>
+  <p class="aim" id="aim" hidden></p>
   <form id="f" novalidate>
    <label for="who" id="lb">이름이나 별명</label>
    <input id="who" maxlength="14" autocomplete="off" placeholder="예: 2반 야옹이">
    <p class="s" id="rnote" hidden></p>
    <button class="go">눈을 감는다</button>
+   <button type="button" id="bHow0">게임 방법</button>
    <button type="button" id="cont" hidden>이어서 하기</button>
   </form>
   <p class="meta" id="meta"></p>
@@ -245,7 +248,7 @@ Close your eye. Remember who you are.</p>
   <div id="scene"></div>
   <nav id="rooms" aria-label="기억 목록"></nav>
   <div id="tools"><button type="button" id="bNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 12q10-14 20 0-10 14-20 0z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>본 것들 <b id="nN">0</b></button><button type="button" id="bHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.8.8 1 1.600 1 2.500h6c0-.9.2-1.700 1-2.500A6 6 0 0 0 12 3z"/></svg>힌트</button></div>
-  <p id="stat"></p>
+  <div class="sl"><p id="stat"></p><button type="button" id="bHow">게임 방법</button></div>
   <div id="acts"></div>
   <div id="clues"></div>
  </section>
@@ -260,7 +263,7 @@ Close your eye. Remember who you are.</p>
   <section id="rev"></section>
   <section id="exp"></section>
   <p class="src">원작 「검은 고양이(The Black Cat)」는 결말이 다르고 훨씬 어두우며, 폭력 장면이 나온다. 영어 원문은 <a href="https://www.gutenberg.org/ebooks/2148" target="_blank" rel="noopener">구텐베르크 프로젝트 2148번</a>에서 무료로 읽을 수 있다.</p>
-  <div class="row"><button type="button" id="bSolve">풀이 모아 보기</button><button type="button" class="go" id="bAgain">처음부터 다시</button></div>
+  <div class="row"><button type="button" id="bSolve">해설 모아 보기</button><button type="button" class="go" id="bAgain">처음부터 다시</button></div>
  </section>
 </main>
 <div id="ov" hidden><div id="box" role="dialog" aria-modal="true" aria-labelledby="dt"></div></div>
@@ -294,6 +297,41 @@ const GAME={
   titles:[[100,'Nine Lives (목숨이 아홉 개인 고양이)'],[60,'Night Hunter (밤의 사냥꾼)'],[30,'Alley Cat (골목길 고양이)'],[0,'Sleepy Cat (잠이 덜 깬 고양이)']],
   report:'https://docs.google.com/forms/d/e/1FAIpQLSd4LZcpI6cNgWkOz8Vx3BV5BTa98HOmzblqI9jWvuL5qKnZJg/viewform?usp=pp_url&entry.204917806=',
   reportNote:'이름 대신 별명이나 번호를 쓰세요. 별명, 걸린 시간, 힌트와 오답 수가 선생님에게 전달됩니다.',
+  /* 게임 방법. goal은 게임의 목적, steps는 [제목, 설명] 차례이다. how는 자물쇠 창의 ‘푸는 방법’에 나오고, 이름이 자물쇠의 at과 같아야 한다.
+     문제를 바꾸면 how의 글도 바꾼다. 푸는 방법은 시간이 더해지지 않으니 답은 적지 않는다.
+     why는 자물쇠를 연 뒤에 눌러 보는 해설이다. ok는 정답인 이유, no는 오답인 이유이고 [부분, 이유] 차례로 적는다. more는 더 알아보기이다. */
+  guide:{
+   goal:'눈이 하나뿐인 검은 고양이가 되어, 함께 벽 뒤에 갇힌 부인을 구하는 게임이에요. 30분 안에 기억 속 자물쇠 6개를 열어 목소리를 되찾고, 경찰이 떠나기 전에 울음소리를 들려주면 구조돼요.',
+   steps:[
+    ['단서 찾기','그림에서 반짝이는 곳을 누르면 영어로 된 단서가 열려요. ‘들어 보기’를 누르면 영어로 읽어 줘요. 한 번 본 단서는 ‘본 것들’에서 다시 볼 수 있어요.'],
+    ['문제 확인','그림 아래의 노란 단추를 누르면 자물쇠와 영어 문제가 나와요. 무엇을 하라는 말인지 모르겠으면 ‘푸는 방법’을 눌러 보세요. 우리말로 설명해 줘요.'],
+    ['답 넣기','단서를 읽고 알아낸 답을 넣어요. 맞힌 뒤에 ‘해설 보기’를 누르면 정답인 이유와 오답인 이유를 볼 수 있어요. 자물쇠를 열면 더 오래된 기억으로 가고, 기억을 모두 되찾으면 다시 벽 뒤로 돌아와요.'],
+    ['힌트와 시간','‘힌트’는 하나 볼 때마다 걸린 시간에 1분이 더해져요. ‘푸는 방법’은 몇 번을 봐도 더해지지 않아요. 정해진 시간이 지나도 끝까지 풀 수 있어요.']],
+   how:{
+    drawer:'남편이 경찰에 쓴 편지에는 번호가 붙은 문장이 여섯 개 있고, 그 가운데 세 개가 거짓말이에요. 마차 시간표, 언니가 보낸 편지, 가게 영수증과 맞춰 보며 거짓말을 찾으세요. 찾은 문장의 번호 세 개를 작은 수부터 차례로 다이얼에 맞추면 돼요.',
+    door:'손님 네 명의 말에는 낱말이 하나씩 빠져 있어요. 벽에 걸린 낱말판에서 알맞은 낱말을 골라 채우세요. 문에 붙은 쪽지에는 낱말마다 몇째 글자를 가져올지 적혀 있어요. 가져온 네 글자를 차례로 넣으면 돼요.',
+    box:'빌리가 벽에서 본 다섯 글자 낱말을 찾는 문제예요. 빌리는 글자가 있던 자리를 차례로 말해 줘요. 하얀 벽의 글자에서 그 자리를 하나씩 찾아 글자를 모으세요. 다른 낱말이 나오면, 이웃 할머니의 말에서 빌리가 어디에 서 있었는지 확인해 보세요.',
+    food:'여섯 동물이 아침을 먹는 차례를 알아내는 문제예요. 가족 그림, 부인의 쪽지, 로즈의 말에 누가 먼저 먹고 누가 나중에 먹는지 나와요. 종이에 1부터 6까지 적고 동물을 하나씩 넣어 보세요. 다이얼에는 새들, 개, 원숭이, 토끼들이 몇 번째로 먹는지 맞춰요.',
+    voice:'기억을 하나 되찾을 때마다 가슴의 흰 점이 글자로 바뀌었어요. 모은 글자 네 개를 알맞은 차례로 놓으면 낱말이 돼요. 어떤 차례로 놓아야 하는지는 부인의 속삭임에 나와요.',
+    cry:'우는 기회가 한 번뿐이라서 가장 알맞은 때를 고르는 문제예요. 부인의 부탁에는 울면 안 되는 때와 기다려야 하는 때가 나와요. 벽 너머의 소리를 읽고, 보기마다 부인이 말한 조건에 맞는지 확인하세요. 잘못 고르면 잠시 뒤에 다시 고를 수 있어요.'},
+   why:{
+    drawer:{ok:[['2번은 거짓말','부인이 일요일 마차를 탔다고 했지만, 시간표에는 일요일에 운행하지 않는다고(no service) 적혀 있어요.'],['3번은 거짓말','부인이 언니 집에 있다고 했지만, 언니는 새해 첫날까지 보스턴에 있고 집은 잠겨 있다고 썼어요.'],['5번은 거짓말','벽을 손볼 계획이 없다고 했지만, 오늘 지하실 벽에 쓸 모르타르와 모래를 샀어요.']],
+     no:[['1번은 사실','언니의 편지에 2년 전 불이 난 뒤로 그 집에 살고 있다고 나와요.'],['4번은 사실','영수증에 월요일 아침 9시라고 적혀 있고, 오늘이 월요일이에요.'],['6번은 사실','언니의 편지에 검은 고양이가 나와요. 가슴에 흰 점이 있는 바로 그 고양이예요.']]},
+    door:{ok:[['S, dogs','It’s raining cats and dogs는 비가 억수같이 온다는 뜻이에요. 마지막 글자를 가져와요.'],['I, mice','When the cat’s away, the mice will play는 무서운 사람이 없으면 마음대로 논다는 뜻이에요. 둘째 글자를 가져와요.'],['G, bag','let the cat out of the bag은 비밀을 무심코 말해 버린다는 뜻이에요. 마지막 글자를 가져와요.'],['N, nine','A cat has nine lives는 고양이가 좀처럼 죽지 않는다는 뜻이에요. 첫 글자를 가져와요.']],
+     no:[['rats','쥐라는 뜻은 비슷하지만 이 속담에는 mice를 써요. rats를 넣으면 둘째 글자가 A가 돼요.'],['box','속담에서 고양이가 나온 곳은 상자가 아니라 자루(bag)예요.'],['seven','고양이 목숨이 일곱 개라고 하는 나라도 있지만, 영어에서는 아홉 개예요.'],['birds','비가 많이 올 때는 cats and dogs라고 해요.'],['LUCK','luck은 셀 수 없는 명사라서 앞에 a를 쓰지 않아요.']],
+     more:'a bad sign은 나쁜 징조라는 뜻이에요. 미국에는 검은 고양이를 불길하게 보는 미신이 있고, 영국에서는 거꾸로 행운을 가져온다고 여겨요.'},
+    box:{ok:[['빌리가 선 자리','빌리는 벽 뒤의 정원에 있었어요. 그래서 빌리가 말한 왼쪽과 오른쪽이 거리에서 본 벽에서는 반대예요. 위와 아래는 그대로예요.'],['A','the top left corner는 거리에서 보면 오른쪽 맨 위예요.'],['L','two bricks to the right는 거리에서 보면 왼쪽으로 두 칸이에요.'],['I','just below는 바로 아래예요.'],['V','한 칸 내려간 다음, 빌리의 왼쪽은 거리에서 보면 오른쪽이라서 오른쪽으로 한 칸 가요.'],['E','the bottom right corner는 거리에서 보면 왼쪽 맨 아래예요.']],
+     no:[['GHOST','빌리의 말을 거리에서 본 방향 그대로 따라간 답이에요. 이웃 할머니의 말처럼 거리에 선 사람들도 그렇게 읽었어요.']],
+     more:'ALIVE는 살아 있다는 뜻이에요.'},
+    food:{ok:[['개 2','as soon as Pluto has finished, 맨 먼저 먹는 플루토가 다 먹자마자 먹어요.'],['원숭이 3, 새들 4','just before you feed them, 새들에게 먹이를 주기 바로 전에 원숭이에게 과일을 줘요.'],['토끼들 5','don’t eat until the birds have finished, 새들이 다 먹고 나서야 먹어요.']],
+     no:[['3124','플루토를 빼고 센 답이에요. 플루토가 1이라서 다른 동물은 2부터 시작해요.'],['3245','원숭이와 새들의 차례가 바뀌었어요. just before는 ‘바로 전에’라서 원숭이가 먼저예요.'],['5234','토끼들이 새들보다 먼저 먹는 답이에요. 토끼들은 새들이 다 먹을 때까지 기다려요.'],['6이 들어간 답','6은 금붕어예요. eat last of all, 맨 마지막에 먹는다고 했어요.']]},
+    voice:{ok:[['부인의 말','기억은 가장 새것부터 가장 오래된 것까지 차례로 돌아왔어요. 부인은 그 차례를 거꾸로 돌리라고 했어요.'],['M, E, O, W','10년 전의 옛집, 2년 전의 불탄 집, 1년 전의 여관, 오늘 아침의 서재 차례로 읽어요.']],
+     no:[['WOEM','기억이 돌아온 차례 그대로 읽은 답이에요. 이야기는 처음에서 시작한다고(A story starts at the beginning) 부인이 말했어요.']],
+     more:'meow는 고양이가 우는 소리예요. WOEM의 앞 세 글자 woe는 큰 슬픔이라는 뜻이에요.'},
+    cry:{ok:[['as soon as the knocking stops','두드리는 소리가 그치자마자라는 뜻이에요. 그때는 조용하고, 모두가 벽을 보고 있고, 경찰이 아직 떠나지 않았어요. 부인이 말한 조건에 모두 맞아요.']],
+     no:[['while he is talking','그가 말하는 동안에는 울음소리가 그의 목소리에 묻혀요.'],['when they reach the stairs','부인은 경찰이 계단에 이르면 너무 늦는다고 했어요.'],['after the front door closes','경찰이 떠난 뒤라서 들을 사람이 없어요.']],
+     more:'포의 원작에서도 고양이는 이 순간에 울어요. “No sooner had the reverberation of my blows sunk into silence, than I was answered by a voice from within the tomb!” no sooner A than B는 A하자마자 B한다는 뜻이에요.'}}
+  },
   rooms:[
   {id:'study',short:'서재',en:'The Study',name:'오늘 아침의 기억',scene:'study',
    spot:{letter:'W',when:'This morning',color:'#8fae97'},
@@ -677,9 +715,16 @@ const LOCKS={
 };
 const NO=['Not yet. 단서를 다시 읽어 보자.','Try again. 아직 열리지 않는다.','Hmm. 꼼짝도 하지 않는다.'];
 
+/* 게임 방법. 처음 시작할 때 한 번 나오고, ‘게임 방법’ 단추로 언제든 다시 본다. 시계는 창을 닫고 시작한 뒤부터 간다. */
+const GD=GAME.guide||{},SAW=KEY+':how';
+const howTo=l=>{const t=(GD.how||{})[l.at];return t?`<details class="how" onkeydown="if(event.key==='Enter'||event.key===' ')event.stopPropagation()"><summary>푸는 방법</summary><p class="sol">${fmt(t)}</p></details>`:''};
+const whyOf=l=>{const w=(GD.why||{})[l.at];if(!w)return l.solve?`<p class="sol">${fmt(l.solve)}</p>`:'';const li=a=>`<ul class="wy">${a.map(([x,y])=>`<li><b>${fmt(x)}</b>${fmt(y)}</li>`).join('')}</ul>`;return `<div class="why"><p class="wt">정답인 이유</p>${li(w.ok||[])}${w.no?`<p class="wt">오답인 이유</p>${li(w.no)}`:''}${w.more?`<p class="wt">더 알아보기</p><p class="wm">${fmt(w.more)}</p>`:''}</div>`};
+const whyBox=(l,open)=>{const h=whyOf(l);return h?`<details${open?' open':''}><summary>해설 보기</summary>${h}</details>`:''};
+const openGuide=start=>dlg(`<button type="button" class="cl" ${start?'id="gx" aria-label="건너뛰고 시작하기"':'data-x aria-label="닫기"'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg></button><p class="where">${start?'시작하기 전에':'언제든 다시 볼 수 있어요'}</p><h3 id="dt">게임 방법</h3><p class="aim"><b>목적</b>${fmt(GD.goal||'')}</p><ol class="gd">${(GD.steps||[]).map(([a,b])=>`<li><b>${esc(a)}</b>${fmt(b)}</li>`).join('')}</ol><button type="button" class="go" ${start?'id="gs"':'data-x'}>${start?'시작하기':'닫기'}</button>`,()=>{if(start)$('gs').onclick=$('gx').onclick=()=>{try{localStorage.setItem(SAW,'1')}catch(e){}close();start()}});
+const sawGuide=()=>{try{return !!localStorage.getItem(SAW)}catch(e){return false}};
 const openLock=l=>{
  const u=(LOCKS[l.type]||LOCKS.text)(l);let said='';
- dlg(`<button type="button" class="cl" data-x aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg></button><p class="where">${esc(l.kind||'자물쇠')}</p><h3 id="dt">${esc(l.title)}</h3>${l.ask?`<p class="en" lang="en">${fmt(l.ask)}</p>`:''}${l.prompt?`<p class="s">${fmt(l.prompt)}</p>`:''}<div id="lk">${u.html}</div><p id="msg" role="alert"></p><div class="row"><button type="button" id="bh">힌트 보기</button><button type="button" id="bn">단서 다시 보기</button></div>`,()=>{
+ dlg(`<button type="button" class="cl" data-x aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg></button><p class="where">${esc(l.kind||'자물쇠')}</p><h3 id="dt">${esc(l.title)}</h3>${l.ask?`<p class="en" lang="en">${fmt(l.ask)}</p>`:''}${l.prompt?`<p class="s">${fmt(l.prompt)}</p>`:''}${howTo(l)}<div id="lk">${u.html}</div><p id="msg" role="alert"></p><div class="row"><button type="button" id="bh">힌트 보기</button><button type="button" id="bn">단서 다시 보기</button></div>`,()=>{
   const msg=t=>{$('msg').textContent=t};
   const freeze=()=>{const b=$('try');let t=0;const run=()=>{const left=Math.ceil(((S.cool[l.id]||0)-Date.now())/1000);if(left>0){b.disabled=true;msg(`${said||'아직은 때가 아니다.'} ${left}초 뒤에 다시 고를 수 있다.`)}else{clearInterval(t);b.disabled=u.empty?u.empty():false;msg('')}};t=setInterval(run,250);cleanups.push(()=>clearInterval(t));run()};
   const sub=val=>{
@@ -711,9 +756,9 @@ const solved=l=>{
  fx.ok();if(st)setTimeout(fx.stamp,260);if(l.meow)fx.meow(l.meow);
  if(done&&last&&!S.end){S.end=Date.now();report()}
  save();
- dlg(`<div class="pop${st?' st':''}" aria-hidden="true">${st?spot(r.spot,1):done&&last?eyeIcon(1):OPEN}</div><p class="where">${esc(l.title)}</p><h3 id="dt">${esc(l.done||'Well done! 열렸다')}</h3>${story(l.reward,l.rewardKo)}${jokeCard(l.joke)}${l.solve?`<details><summary>풀이 보기</summary><p class="sol">${fmt(l.solve)}</p></details>`:''}<div class="row">${sayBtn()}${done?`<button type="button" class="go" id="nx">${esc(nextLabel(last))}</button>`:'<button type="button" class="go" data-x>계속 살펴보기</button>'}</div>`,()=>{const nx=$('nx');if(nx)nx.onclick=next;sayOn(l.reward||'')},render);
+ dlg(`<div class="pop${st?' st':''}" aria-hidden="true">${st?spot(r.spot,1):done&&last?eyeIcon(1):OPEN}</div><p class="where">${esc(l.title)}</p><h3 id="dt">${esc(l.done||'Well done! 열렸다')}</h3>${story(l.reward,l.rewardKo)}${jokeCard(l.joke)}${whyBox(l)}<div class="row">${sayBtn()}${done?`<button type="button" class="go" id="nx">${esc(nextLabel(last))}</button>`:'<button type="button" class="go" data-x>계속 살펴보기</button>'}</div>`,()=>{const nx=$('nx');if(nx)nx.onclick=next;sayOn(l.reward||'')},render);
 };
-const review=l=>dlg(`<p class="where">이미 열었다</p><h3 id="dt">${esc(l.title)}</h3>${story(l.reward,l.rewardKo)}${jokeCard(l.joke)}${l.solve?`<details open><summary>풀이</summary><p class="sol">${fmt(l.solve)}</p></details>`:''}<button type="button" class="go" data-x>닫기</button>`);
+const review=l=>dlg(`<p class="where">이미 열었다</p><h3 id="dt">${esc(l.title)}</h3>${story(l.reward,l.rewardKo)}${jokeCard(l.joke)}${whyBox(l,1)}<button type="button" class="go" data-x>닫기</button>`);
 
 const openClue=c=>{
  const first=!S.found[c.id];
@@ -777,7 +822,7 @@ const render=()=>{
  $('stat').textContent=nc?`단서 ${r.clues.length}개 가운데 ${nc}개를 보았고, 자물쇠 ${r.locks.length}개 가운데 ${nl}개를 열었다.`:'반짝이는 곳을 눌러 단서를 찾아보자.';
  const done=cleared(r);
  $('acts').innerHTML=(done?`<button type="button" class="go" id="nx">${esc(nextLabel(last))}</button>`:'')
-  +r.locks.map(l=>S.solved[l.id]?`<button type="button" class="done" data-l="${esc(l.id)}">${esc(l.title)}: 풀이 보기</button>`:!ready(r,l)?`<button type="button" disabled>${esc(l.title)}: ${esc(l.needText||'아직 열 수 없다')}</button>`:`<button type="button" class="go" data-l="${esc(l.id)}">${esc(l.act||l.title+' 열어 보기')}</button>`).join('')
+  +r.locks.map(l=>S.solved[l.id]?`<button type="button" class="done" data-l="${esc(l.id)}">${esc(l.title)}: 해설 보기</button>`:!ready(r,l)?`<button type="button" disabled>${esc(l.title)}: ${esc(l.needText||'아직 열 수 없다')}</button>`:`<button type="button" class="go" data-l="${esc(l.id)}">${esc(l.act||l.title+' 열어 보기')}</button>`).join('')
   +r.clues.filter(c=>!shown.has(c.at)&&avail(r,c)).map(c=>`<button type="button" data-c="${esc(c.id)}">${esc(c.title)} 살펴보기</button>`).join('');
  const fc=r.clues.filter(c=>S.found[c.id]&&shown.has(c.at));
  $('clues').innerHTML=fc.length?'<span>모은 단서</span>'+fc.map(c=>`<button type="button" data-c="${esc(c.id)}">${esc(c.title)}</button>`).join(''):'';
@@ -804,14 +849,17 @@ const finish=()=>{
  const ti=(GAME.titles||[]).find(t=>one*100>=t[0]*all.length);
  $('ttl').textContent=ti?`칭호: ${ti[1]}`:'';
  $('stats').innerHTML=`<div><b>${one}/${all.length}</b>힌트 없이 한 번에</div><div><b>${Math.floor(tot/60)}:${pad(tot%60)}</b>걸린 시간</div><div><b>${total(S.hints)}</b>본 힌트</div><div><b>${total(S.wrong)}</b>틀린 답</div>`;
- $('rev').innerHTML=again.length?`<h2>다시 볼 문제 ${again.length}개</h2><p class="s">틀렸거나 힌트를 본 문제를 모았다.</p>${again.map(({r,l,w,h})=>`<article class="rv"><p class="where" style="margin:0">${esc(r.short||r.name)}, ${esc(l.title)}</p><p class="q" lang="en">${fmt(l.q||l.ask||l.title)}</p><p class="an">정답 ${fmt([].concat(l.answer)[0])}</p>${l.solve?`<p class="sol">${fmt(l.solve)}</p>`:''}<p class="s">${[w&&`틀린 답 ${w}번`,h&&`본 힌트 ${h}개`].filter(Boolean).join(', ')}</p></article>`).join('')}`:'<h2>다시 볼 문제 없음</h2><p class="s">모든 자물쇠를 힌트 없이 한 번에 열었다.</p>';
+ $('rev').innerHTML=again.length?`<h2>다시 볼 문제 ${again.length}개</h2><p class="s">틀렸거나 힌트를 본 문제를 모았다.</p>${again.map(({r,l,w,h})=>`<article class="rv"><p class="where" style="margin:0">${esc(r.short||r.name)}, ${esc(l.title)}</p><p class="q" lang="en">${fmt(l.q||l.ask||l.title)}</p><p class="an">정답 ${fmt([].concat(l.answer)[0])}</p>${whyBox(l)}<p class="s">${[w&&`틀린 답 ${w}번`,h&&`본 힌트 ${h}개`].filter(Boolean).join(', ')}</p></article>`).join('')}`:'<h2>다시 볼 문제 없음</h2><p class="s">모든 자물쇠를 힌트 없이 한 번에 열었다.</p>';
  $('exp').innerHTML=`<h2>오늘 만난 표현</h2>${R.map(r=>{const w=r.locks.flatMap(l=>l.words||[]);return w.length?`<details class="ex"><summary>${esc(r.en||r.name)}, ${w.length}개</summary><dl>${w.map(([a,b])=>`<div><dt lang="en">${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></details>`:''}).join('')}`;
  const d=new Date(S.end);
  $('who2').textContent=`${S.name}, ${d.getMonth()+1}월 ${d.getDate()}일 ${d.getHours()}시 ${pad(d.getMinutes())}분 탈출`;
 };
 
 /* 이벤트 */
-$('f').addEventListener('submit',e=>{e.preventDefault();audio();S=fresh($('who').value.trim()||'이름 없는 고양이');save();report();enter(0)});
+const begin=()=>{S=fresh($('who').value.trim()||'이름 없는 고양이');save();report();enter(0)};
+$('f').addEventListener('submit',e=>{e.preventDefault();audio();if(GD.steps&&!sawGuide())openGuide(begin);else begin()});
+if(GD.goal){$('aim').innerHTML=`<b>목적</b>${fmt(GD.goal)}`;$('aim').hidden=false}
+['bHow0','bHow'].forEach(x=>{$(x).hidden=!GD.steps;$(x).onclick=()=>openGuide()});
 $('cont').onclick=()=>{audio();enter(S.room)};
 $('bNote').onclick=()=>openNote();
 $('bHint').onclick=()=>openHints();
@@ -834,7 +882,7 @@ $('play').addEventListener('click',e=>{
  else if('c' in b.dataset){const c=r.clues.find(x=>x.id===b.dataset.c);if(c)openClue(c)}
  else if(b.id==='nx')next();
 });
-$('bSolve').onclick=()=>dlg(`<h3 id="dt">풀이 모아 보기</h3>${R.map(r=>r.locks.map(l=>`<h4>${esc(r.short||r.name)}, ${esc(l.title)}</h4><p class="an" style="font-weight:700">정답 ${esc([].concat(l.answer)[0])}</p><p class="sol">${fmt(l.solve||'')}</p>`).join('')).join('')}<button type="button" class="go" data-x>닫기</button>`);
+$('bSolve').onclick=()=>dlg(`<h3 id="dt">해설 모아 보기</h3>${R.map(r=>r.locks.map(l=>`<h4>${esc(r.short||r.name)}, ${esc(l.title)}</h4><p class="an" style="font-weight:700">정답 ${esc([].concat(l.answer)[0])}</p>${whyOf(l)}`).join('')).join('')}<button type="button" class="go" data-x>닫기</button>`);
 $('bAgain').onclick=askReset;
 
 /* 시작 */
