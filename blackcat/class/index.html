@@ -198,6 +198,11 @@ button.ear.ear[aria-pressed=true]{background:#ffd45e;color:#1d1a16}
 .earw{position:relative;display:grid}
 .earw>button.ear.ear{position:absolute;top:4px;right:4px;margin:0}
 .noear .ear{display:none!important}
+.mute{display:none}
+.noear .mute{display:block;padding:12px 14px;border-radius:10px;background:#7f7f7f2b;font-size:15px;line-height:1.6}
+.mute p{margin:0}
+.mute a,.mute button{display:inline-block;min-height:44px;margin:10px 8px 0 0;padding:8px 14px;border:1.5px solid;border-radius:10px;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.mute textarea{display:block;width:100%;margin-top:10px;font:inherit}
 .wh{align-content:start}
 .wh>small:has(.ear){display:grid;justify-items:center;gap:3px}
 .wh .ear.ear.ear{margin:0}
@@ -205,6 +210,7 @@ button.ear.ear[aria-pressed=true]{background:#ffd45e;color:#1d1a16}
 #rt .ear.ear.ear svg{width:17px;height:17px}
 #rt{font-size:clamp(16px,5vw,23px);white-space:normal;overflow:visible}
 #tools button{white-space:nowrap;padding:0 8px}
+.noear #start .mute{background:#29262f}
 .v{display:contents}
 </style>
 </head>
@@ -915,10 +921,25 @@ if(S&&S.end)finish();else showStart();
 <script>
 /* 영어 듣기.
    영어가 든 글 끝에 스피커 단추를 붙인다. 누르면 그 글에서 영어만 읽고, 다시 누르면 멈춘다. 우리말이 섞인 글에서는 영어 부분만 골라 읽는다.
-   기기에 영어 목소리가 없으면 단추가 나오지 않는다. 문제를 바꾸어도 여기는 고치지 않아도 된다. */
+   영어를 읽지 못하는 화면에서는 단추 대신 시작 화면과 게임 방법에 알림이 나온다. 문제를 바꾸어도 여기는 고치지 않아도 된다. */
 (()=>{
 const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window&&'MutationObserver' in window?speechSynthesis:null;
-if(!TTS)return;
+/* 영어를 읽지 못하는 화면이면 단추 대신 시작 화면과 게임 방법에 이유와 여는 방법을 알린다. 카카오톡에서는 다른 브라우저로 바로 여는 단추도 나온다. */
+const tip=root=>root.querySelectorAll('.aim').forEach(el=>{
+ if(el.nextElementSibling&&el.nextElementSibling.matches('.mute'))return;
+ const d=document.createElement('div'),web=/^http/.test(location.protocol);d.className='mute';
+ d.innerHTML='<p>이 화면에서는 영어를 소리로 들을 수 없어서 ‘들어 보기’와 스피커 단추가 나오지 않아요. 인터넷에 연결된 크롬이나 사파리에서 열면 들을 수 있고, 그곳에서는 게임을 처음부터 시작해요.</p>'+(web&&/KAKAOTALK/i.test(navigator.userAgent)?'<a href="kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)+'">다른 브라우저로 열기</a>':'')+(web?'<button type="button">주소 복사하기</button>':'');
+ el.after(d);
+ const b=d.querySelector('button');if(!b)return;
+ const ok=()=>{b.textContent='주소를 복사했어요'};
+ const no=()=>{const t=document.createElement('textarea');t.readOnly=true;t.rows=3;t.value=location.href;b.after(t);t.select();t.setSelectionRange(0,t.value.length);try{if(document.execCommand('copy')){t.remove();ok()}}catch(e){}};
+ b.onclick=()=>{const t=d.querySelector('textarea');if(t)t.remove();try{navigator.clipboard.writeText(location.href).then(ok,no)}catch(e){no()}};
+});
+if(!TTS){
+ document.documentElement.classList.add('noear');tip(document);
+ if('MutationObserver' in window)new MutationObserver(()=>tip(document)).observe(document.body,{childList:true,subtree:true});
+ return;
+}
 /* HOST: 단추를 붙일 글. OPTION: 단추를 옆에 붙일 보기. OFF: 단추를 붙이지 않는 곳. QUIET: 읽지 않는 부분. */
 const HOST='p,li,h1,h2,h3,h4,summary,.joke>b,figcaption,.card,.wh>small,dl>div,#ending';
 const OPTION='.pick [data-o]';
@@ -1013,6 +1034,7 @@ const scan=root=>{
  const up=root.closest(HOST);if(up)add(up);
  root.querySelectorAll(HOST).forEach(add);
  root.querySelectorAll(OPTION).forEach(side);
+ tip(root);
 };
 new MutationObserver(ms=>{
  new Set(ms.map(m=>m.target)).forEach(t=>{if(t.nodeType===1&&t.isConnected)scan(t)});
