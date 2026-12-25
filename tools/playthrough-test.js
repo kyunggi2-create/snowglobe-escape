@@ -93,6 +93,12 @@ async function enter(page, l) {
   await page.fill('#who', '테스트');
   await page.click('#f .go');
   await page.waitForTimeout(300);
+  // 이 기기에서 처음 시작하면 ‘게임 방법’ 창이 먼저 나온다.
+  if (await page.isVisible('#gs')) {
+    await shot('게임 방법');
+    await page.click('#gs');
+    await page.waitForTimeout(300);
+  }
 
   for (const room of rooms) {
     const label = room.short || room.name;
@@ -119,11 +125,13 @@ async function enter(page, l) {
       if (!lock) throw new Error(`${label}: 열 수 있는 자물쇠가 없다. needs 설정을 확인할 것`);
       await page.click(`#acts [data-l="${lock.id}"]`);
       await page.waitForTimeout(150);
+      if (game.guide && !(await page.locator('#box .how').count())) errors.push(`${label}: ${lock.title}에 ‘푸는 방법’이 없다. guide의 how에 ${lock.at}를 넣을 것`);
       await enter(page, lock);
       await shot(`${label}_${lock.title}_정답 입력`);
       await page.click('#try');
       await page.waitForTimeout(300);
       if (!(await page.isVisible('#box .pop'))) throw new Error(`${label}: ${lock.title} 자물쇠가 정답에 열리지 않았다`);
+      if (game.guide && !(await page.locator('#box .why').count())) errors.push(`${label}: ${lock.title}에 ‘해설 보기’가 없다. guide의 why에 ${lock.at}를 넣을 것`);
       await shot(`${label}_${lock.title}_열림`);
       solved.add(lock.id);
       if (solved.size < room.locks.length) await closeDialog();
