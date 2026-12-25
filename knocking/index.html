@@ -396,6 +396,20 @@ dialog::backdrop { background: rgb(18 6 10 / .78); }
   #play, .room { display: block; height: auto; }
   .paper { background: none; box-shadow: none; }
 }
+
+/* 영어 듣기 단추. js/listen.js가 붙이고, 글 안의 색을 그대로 씁니다. */
+button.ear.ear{position:relative;display:inline-grid;place-items:center;place-content:center;gap:0;flex:none;width:32px;height:32px;min-width:0;min-height:0;margin:-1px 0 -1px 6px;padding:0;border:0;border-radius:50%;background:#7f7f7f33;color:inherit;box-shadow:none;vertical-align:middle;white-space:normal}
+button.ear.ear::after{content:"";position:absolute;inset:-5px}
+button.ear.ear svg{display:block;float:none;width:19px;height:19px;margin:0}
+button.ear.ear[aria-pressed=true]{background:#ffd45e;color:#1d1a16}
+.earw{position:relative;display:grid}
+.earw>button.ear.ear{position:absolute;top:4px;right:4px;margin:0}
+.noear .ear{display:none!important}
+.chips .earw { display: inline-grid; }
+.earw > button.ear.ear { top: 50%; right: .45rem; margin-top: -16px; }
+html:not(.noear) .earw > button:not(.ear) { padding-right: calc(.45rem + 40px); }
+#pop .ear { pointer-events: auto; }
+@media print { .ear { display: none !important; } }
 </style>
 </head>
 <body>
@@ -533,7 +547,7 @@ const STORY = {
     body: '가로등을 살피던 이웃이 숨을 몰아쉬며 들어옵니다. 야간 근무 중이던 여러분이 신고를 받습니다.',
     who: '가로등지기',
     say: `I was checking the street lamps when I heard it. A {shriek|날카로운 비명}, from the old house on the corner. It was an old man’s voice. I heard it once, and only once. I know him. He cannot walk ten steps without his stick.`,
-    note: '밑줄이 있는 낱말을 누르면 뜻이 나오고, 누른 낱말은 조사 수첩에 모입니다.',
+    note: '밑줄이 있는 낱말을 누르면 뜻이 나오고, 누른 낱말은 조사 수첩에 모입니다. 스피커 단추를 누르면 영어를 읽어 줍니다.',
     q: '여러분이 이 집으로 가는 이유는 무엇입니까?',
     a: [
       ['A neighbour heard a scream in the night.', true],
@@ -785,7 +799,7 @@ const STORY = {
   guide: {
     goal: '여러분은 한밤중에 신고를 받은 경찰입니다. 집 안 다섯 곳에서 증거를 모은 다음, 젊은 남자가 한 말 다섯 가지가 거짓이라는 것을 증거로 밝히면 사건이 풀립니다. 마지막에는 영어로 짧은 판결문을 씁니다. 시간제한은 없습니다.',
     steps: [
-      ['글 읽기', '밑줄이 있는 낱말을 누르면 뜻이 나옵니다. 글이 어려우면 ‘쉬운 영어’를 눌러 쉬운 문장으로 읽습니다.'],
+      ['글 읽기', '밑줄이 있는 낱말을 누르면 뜻이 나옵니다. 영어 옆의 스피커 단추를 누르면 그 영어를 소리로 들을 수 있습니다. 글이 어려우면 ‘쉬운 영어’를 눌러 쉬운 문장으로 읽습니다.'],
       ['문제 풀기', '장소마다 글과 그림을 보고 문제를 풉니다. 무엇을 하라는 말인지 모르겠으면 ‘푸는 방법’을 누르세요. 문제를 풀면 증거가 ‘수첩’에 들어갑니다.'],
       ['다음 장소로 가기', '한 장소를 끝내면 영어 수수께끼가 나옵니다. 답은 학교에 있는 장소이고, 맞히면 다음 문이 열립니다.'],
       ['해설 보기', '문제를 맞힌 뒤에 ‘해설 보기’를 누르면 어떤 답이 왜 맞고 어떤 답이 왜 틀리는지 나옵니다.'],
@@ -1897,6 +1911,7 @@ const SOUND = (() => {
     (el.closest('dialog') || document.body).append(pop);
     pop.innerHTML = `<b lang="en">${esc(w)}</b><span>${esc(ko)}</span>`;
     pop.hidden = false;
+    window.EARS?.scan(pop);
     const p = pop.getBoundingClientRect(), x = Math.min(Math.max(8, r.left + r.width / 2 - p.width / 2), innerWidth - p.width - 8), up = r.bottom + p.height + 14 > innerHeight;
     pop.style.left = `${x}px`;
     pop.style.top = `${up ? r.top - p.height - 8 : r.bottom + 8}px`;
@@ -2034,6 +2049,121 @@ const SOUND = (() => {
   const hot = window.claude?.hot;
   hot?.snapshot?.(() => ({ S }));
   if (hot?.ready) hot.ready(start); else start(hot?.data);
+})();
+</script>
+<script>
+/* 영어 듣기.
+   영어가 든 글 끝에 스피커 단추를 붙입니다. 누르면 그 글에서 영어만 읽고, 다시 누르면 멈춥니다. 우리말이 섞인 글에서는 영어 부분만 골라 읽습니다.
+   기기에 영어 목소리가 없으면 단추가 나오지 않습니다. 글이나 문제를 바꾸어도 여기는 고치지 않아도 됩니다. */
+(()=>{
+const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window&&'MutationObserver' in window?speechSynthesis:null;
+if(!TTS)return;
+/* HOST: 단추를 붙일 글. OPTION: 단추를 옆에 붙일 보기. OFF: 단추를 붙이지 않는 곳. QUIET: 읽지 않는 부분. */
+const HOST='p,li:not(.ln),h1,h2,h3,figcaption,.ln>span,.opt>span,.tx,#pop,.words>div,.dial>span,dd';
+const OPTION='.pick,.chip,.motive,.scrap,button.ev';
+const OFF='#bar,#strip,#live';
+const QUIET='svg,button,summary,details,input,textarea,output,.gr,.sr,[aria-hidden=true]';
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg>';
+/* 끝말이나 뒤섞인 글자처럼 낱말이 아닌 것은 읽지 않는다. */
+const NOT=/^(ie|er|est|ed|ing|ly|es)$/i;
+const KO=/[ㄱ-ㆎ가-힣]/,EN=/[A-Za-z\u00c0-\u024f]{2}/;
+
+/* 글에서 읽을 영어를 고른다. 우리말이 섞이면 우리말에서 끊고, 영어가 든 조각만 한 번씩 남긴다. */
+const text=n=>{let s='';n.childNodes.forEach(c=>{
+ if(c.nodeType===3){s+=c.data;return}
+ if(c.nodeType!==1)return;
+ if(c.matches('.blot,.bk')){s+=' … ';return}
+ if(c.matches(QUIET))return;
+ const t=text(c),next=c.nextSibling;
+ if(/^(DIV|P|LI|DT|DD|DL|UL|OL|BR|SMALL|H\d|FIGCAPTION)$/.test(c.tagName)||n.matches('.ws'))s+='\n'+t+'\n';
+ else s+=t+(c.tagName==='B'&&next&&/^["“‘'(A-Za-z0-9]/.test(next.textContent)?'\n':'');
+});return s};
+const trim=p=>p.replace(/^[\s.,;:!?()[\]{}「」‘’“”'"·…~/=→−–—+*-]+/,'').replace(/[\s,;:()[\]{}「」‘’“”'"~/=→−–—+*-]+$/,'').replace(/,\s*\d[\d:.,]*$/,'');
+const calm=l=>{ /* 모두 대문자인 글은 한 글자씩 읽는 목소리가 있어 소문자로 바꾼다. */
+ if(!/[a-z]/.test(l)&&/[A-Z]{2}[^A-Z]+[A-Z]{2}/.test(l))l=l.replace(/’S\b/g,'’s').replace(/\b(?!(?:AM|PM|TV|UK|US|USA|OK)\b)[A-Z]{2,}\b/g,w=>w.toLowerCase());
+ return l.replace(/\b[A-Z]{4,}\b/g,w=>/[AEIOUY]/.test(w)?w[0]+w.slice(1).toLowerCase():w).replace(/\b[B-DF-HJ-NP-TV-Z][AEIOU][B-DF-HJ-NP-TV-Z]\b/g,w=>w.toLowerCase());
+};
+const flow=p=>p.split('\n').map(calm).join('\n').replace(/[^\S\n]+/g,' ').replace(/ ?\n ?/g,'\n').trim()
+ .replace(/([^\s.!?,:;…—-])(["”’)]*)\n\n+/g,'$1$2. ').replace(/([^\s.!?,:;…—-])(["”’)]*)\n/g,'$1$2, ').replace(/\s+/g,' ');
+const words=el=>{
+ const t=text(el).replace(/\u00a0/g,' ').replace(/[_~]{2,}/g,' … ').replace(/\s+\/\s+|\s*[→•·★☆]\s*/g,', '),seen={};
+ return(KO.test(t)?t.split(/[ㄱ-ㆎ가-힣]+|\n+/).map(trim):[t]).filter(p=>EN.test(p)&&!NOT.test(p)).map(flow).filter(p=>{const k=p.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();return k&&!seen[k]&&(seen[k]=1)}).map(p=>/[.!?…]["”’)]*$/.test(p)?p:p+'.');
+};
+/* 긴 글은 문장마다 끊어 차례로 읽는다. 한 번에 길게 읽히면 중간에 끊기는 브라우저가 있다. */
+const parts=t=>{const out=[];let s='';
+ t.replace(/([.!?…]["”’)]*)\s+(?=["“‘(]?[A-Z0-9])/g,'$1\n').split('\n').forEach(x=>(x.length>200?x.replace(/([;:,—])\s+/g,'$1\n').split('\n'):[x]).forEach(y=>{if(s&&(s+' '+y).length>160){out.push(s);s=y}else s=s?s+' '+y:y}));
+ if(s)out.push(s);return out};
+
+/* 목소리. 장난스러운 목소리를 빼고 그 나라 발음을 먼저 고른다. */
+const voices=()=>{try{return TTS.getVoices()||[]}catch(e){return[]}};
+const ODD=/\b(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|eSpeak)\b/i;
+const voice=L=>{
+ const en=voices().filter(v=>/^en/i.test(v.lang)),fit=en.filter(v=>!ODD.test(v.name)),vs=fit.length?fit:en;
+ const c=[L,L==='en-AU'?'en-GB':'en-US','en-US'].map(l=>vs.filter(v=>v.lang.replace('_','-').toLowerCase()===l.toLowerCase())).find(x=>x.length)||vs;
+ return c.find(v=>v.default)||c.find(v=>/natural|enhanced|premium|google|samantha|daniel|karen/i.test(v.name))||c[0]||null;
+};
+
+/* 읽기와 멈추기 */
+let cur=null;
+const off=()=>{if(!cur)return;const c=cur;cur=null;clearInterval(c.t);c.b.setAttribute('aria-pressed','false');c.b.setAttribute('aria-label','영어 듣기')};
+const stop=()=>{if(!cur)return;off();try{TTS.cancel()}catch(e){}};
+const play=(b,el)=>{
+ const again=cur&&cur.b===b;off();
+ try{TTS.cancel();if(TTS.paused)TTS.resume()}catch(e){}
+ document.querySelectorAll('#sy').forEach(x=>{if(x.dataset.on){x.dataset.on='';x.querySelector('span').textContent='들어 보기'}});
+ const s=words(el).join(' '),ps=again?[]:parts(s);if(!ps.length)return;
+ const at=el.closest('[data-v]'),L=at&&at.dataset.v||'en-US',v=voice(L),c=cur={b,s};
+ const end=()=>{if(cur===c)off()};
+ c.us=ps.map(t=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang.replace('_','-'):L;if(v)u.voice=v;u.rate=.88;u.onerror=end;return u});
+ c.us[c.us.length-1].onend=end;
+ b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','그만 듣기');
+ c.us.forEach(u=>TTS.speak(u));
+ let idle=0;c.t=setInterval(()=>{idle=TTS.speaking||TTS.pending?0:idle+1;if(idle>2)end()},500);
+};
+
+/* 단추 붙이기 */
+const ears=new WeakMap(),owner=new WeakMap();
+const make=el=>{const b=document.createElement('button');b.type='button';b.className='ear';b.innerHTML=ICON;b.setAttribute('aria-label','영어 듣기');b.setAttribute('aria-pressed','false');ears.set(el,b);owner.set(b,el);return b};
+const place=(el,b)=>{
+ const dt=[...el.children].find(c=>c.tagName==='DT'&&EN.test(c.textContent));
+ const kids=[...el.childNodes].filter(n=>n.nodeType===3?n.data.trim():n.nodeType===1&&!n.matches(QUIET));
+ let i=kids.length-1;while(i>0&&KO.test(kids[i].textContent)&&!EN.test(kids[i].textContent))i--;
+ const k=dt||kids[i];
+ if(!k)el.append(b);else if(k.nodeType===1&&(k===dt||i<kids.length-1||k.tagName==='DD'))k.append(b);else k.after(b);
+};
+const add=el=>{
+ const old=ears.get(el);
+ if(old&&old.isConnected||el.closest(OFF)||el.closest('button')||el.parentElement.closest(HOST))return;
+ const box=el.closest('#box');if(box&&box.querySelector('#sy')&&el.matches('.card,.talk p,.st'))return; /* ‘들어 보기’가 읽는 글 */
+ const s=words(el).join(' ');
+ if(old&&cur&&cur.b===old&&cur.s!==s)stop(); /* 같은 자리의 글이 바뀌면 멈춘다. */
+ if(s)place(el,old||make(el));
+};
+const side=el=>{
+ if(el.parentElement.matches('.earw')||el.closest(OFF)||!words(el).length)return;
+ const on=document.activeElement===el,w=document.createElement('span');w.className='earw';
+ el.replaceWith(w);w.append(el,make(el));
+ if(on)el.focus({preventScroll:true});
+};
+const scan=root=>{
+ const up=root.closest(HOST);if(up)add(up);
+ root.querySelectorAll(HOST).forEach(add);
+ root.querySelectorAll(OPTION).forEach(side);
+};
+new MutationObserver(ms=>{
+ new Set(ms.map(m=>m.target)).forEach(t=>{if(t.nodeType===1&&t.isConnected)scan(t)});
+ if(cur&&!cur.b.isConnected)stop();
+}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{
+ const t=e.target.closest?e.target:null,b=t&&t.closest('.ear');
+ if(b){e.preventDefault();e.stopPropagation();play(b,owner.get(b))}else if(t&&t.closest('#sy'))off();
+},true);
+addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+const check=()=>{const v=voices();document.documentElement.classList.toggle('noear',v.length>0&&!v.some(x=>/^en/i.test(x.lang)))};
+if(TTS.addEventListener)TTS.addEventListener('voiceschanged',check);else TTS.onvoiceschanged=check;
+check();scan(document.body);
+window.EARS={scan,words,parts,voice,of:b=>owner.get(b)};
 })();
 </script>
 </body>

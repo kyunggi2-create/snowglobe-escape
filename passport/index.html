@@ -193,6 +193,22 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 #toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .aim,.gd{font-size:16px;line-height:1.65}.aim{background:#f3ead3;border-radius:10px;padding:12px 14px}.aim b,.gd b{display:block;color:var(--red)}.gd{margin:0;padding:0 0 0 1.4em;list-style:decimal;display:grid;gap:10px}.how .sol{font-size:16px;line-height:1.65}.why .wt{font-weight:700;margin:14px 0 6px;font-size:16px}.wy{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:16px;line-height:1.6}.wy b{display:block}.wm{font-size:16px;line-height:1.6;margin:0}.sl{display:flex;gap:10px;align-items:center}.sl p{flex:1 1 0;min-width:0;margin:0}.sl button{flex:none;min-height:40px;padding:0 12px;font-size:15px}
+/* 영어 듣기 단추. 글 안의 색을 그대로 쓴다. */
+button.ear.ear{position:relative;display:inline-grid;place-items:center;place-content:center;gap:0;flex:none;width:32px;height:32px;min-width:0;min-height:0;margin:-1px 0 -1px 6px;padding:0;border:0;border-radius:50%;background:#7f7f7f33;color:inherit;box-shadow:none;vertical-align:middle;white-space:normal}
+button.ear.ear::after{content:"";position:absolute;inset:-5px}
+button.ear.ear svg{display:block;float:none;width:19px;height:19px;margin:0}
+button.ear.ear[aria-pressed=true]{background:#ffd45e;color:#1d1a16}
+.earw{position:relative;display:grid}
+.earw>button.ear.ear{position:absolute;top:4px;right:4px;margin:0}
+.noear .ear{display:none!important}
+.wh{align-content:start}
+.wh>small:has(.ear){display:grid;justify-items:center;gap:3px}
+.wh .ear.ear.ear{margin:0}
+#rt .ear.ear.ear{width:26px;height:26px;margin:-3px 0 -3px 3px}
+#rt .ear.ear.ear svg{width:17px;height:17px}
+#rt{white-space:normal;overflow:visible}
+@media (max-width:350px){#rt{font-size:21px}}
+.v{display:contents}
 </style>
 </head>
 <body>
@@ -298,7 +314,7 @@ const GAME={
  guide:{
   goal:'할머니의 여권 속으로 빨려 들어갔어요. 자정이 되기 전에, 그러니까 30분 안에 다섯 장소의 자물쇠 6개를 열고 도장을 모아 여권 밖으로 나가는 게임이에요.',
   steps:[
-   ['단서 찾기','그림에서 반짝이는 곳을 누르면 영어로 된 단서가 열려요. ‘들어 보기’를 누르면 영어로 읽어 줘요. 한 번 본 단서는 ‘수첩’에서 다시 볼 수 있어요.'],
+   ['단서 찾기','그림에서 반짝이는 곳을 누르면 영어로 된 단서가 열려요. ‘들어 보기’를 누르면 영어로 읽어 줘요. 문제나 해설처럼 영어가 나오는 글 끝에도 스피커 단추가 있어서, 누르면 그 영어를 들을 수 있어요. 한 번 본 단서는 ‘수첩’에서 다시 볼 수 있어요.'],
    ['문제 확인','그림 아래의 큰 단추를 누르면 자물쇠와 영어 문제가 나와요. 무엇을 하라는 말인지 모르겠으면 ‘푸는 방법’을 눌러 보세요. 우리말로 설명해 줘요.'],
    ['답 넣기','단서를 읽고 알아낸 답을 넣어요. 맞힌 뒤에 ‘해설 보기’를 누르면 정답인 이유와 오답인 이유를 볼 수 있어요. 그 장소의 자물쇠를 모두 열면 다음 장소로 가요.'],
    ['힌트와 시간','‘힌트’는 하나 볼 때마다 걸린 시간에 1분이 더해져요. ‘푸는 방법’은 몇 번을 봐도 더해지지 않아요. 정해진 시간이 지나도 끝까지 풀 수 있어요.']],
@@ -534,7 +550,7 @@ const say=(text,lang,btn)=>{
  if(btn.dataset.on){hush();off();return}
  hush();
  const u=new SpeechSynthesisUtterance(text),vs=voices(),L=lang||'en-US';
- const v=vs.find(x=>x.lang.replace('_','-')===L)||vs.find(x=>/^en/i.test(x.lang));
+ const v=window.EARS&&EARS.voice(L)||vs.find(x=>x.lang.replace('_','-')===L)||vs.find(x=>/^en/i.test(x.lang));
  u.lang=L;u.rate=.88;if(v)u.voice=v;
  u.onend=u.onerror=off;
  btn.dataset.on='1';label.textContent='그만 듣기';TTS.speak(u);
@@ -991,7 +1007,7 @@ const openHints=id=>{
 /* 수첩. 자물쇠에서 열면 이 장소의 단서만 보여 주고 자물쇠로 돌아갈 수 있다. */
 const openNote=from=>{
  const l=from&&from.type?from:null,rs=l?[R[S.room]]:R.slice(0,S.reached+1).reverse();
- const parts=rs.map(r=>{const cs=r.clues.filter(c=>S.found[c.id]);return cs.length?`<h4>${esc(r.name)}</h4>${cs.map(c=>`<p class="s">${esc(c.title)}</p>${card(c)}`).join('')}`:''}).join('');
+ const parts=rs.map(r=>{const cs=r.clues.filter(c=>S.found[c.id]);return cs.length?`<h4>${esc(r.name)}</h4>${cs.map(c=>`<div class="v" data-v="${esc(c.voice||'')}"><p class="s">${esc(c.title)}</p>${card(c)}</div>`).join('')}`:''}).join('');
  dlg(`<h3 id="dt">수첩</h3>${parts||'<p class="pr">아직 적어 둔 단서가 없다. 장면 속 반짝이는 물건을 눌러 보자.</p>'}<div class="row">${l?'<button type="button" class="go" id="bk">자물쇠로 돌아가기</button>':'<button type="button" class="go" data-x>닫기</button>'}</div>${l?'':'<button type="button" class="ghost" id="rs">처음부터 다시 하기</button>'}`,()=>{const a=$('rs'),b=$('bk');if(a)a.onclick=askReset;if(b)b.onclick=()=>openLock(l)},render);
 };
 const askReset=()=>dlg(`<h3 id="dt">처음부터 다시 할까?</h3><p class="pr">지금까지 모은 단서와 도장, 기록이 지워진다.</p><div class="row"><button type="button" data-x>그만두기</button><button type="button" class="go" id="yes">다시 시작</button></div>`,()=>{$('yes').onclick=()=>{leave();S=null;try{localStorage.removeItem(KEY)}catch(e){}close();showStart()}});
@@ -1001,7 +1017,7 @@ const show=id=>{['start','play','end'].forEach(x=>{$(x).hidden=x!==id});scrollTo
 const showStart=()=>{show('start');const c=$('cont');c.hidden=!(S&&S.start&&!S.end);if(!c.hidden){c.textContent=`이어서 하기: ${S.name}, ${R[S.room].short||R[S.room].name}`;if(!$('who').value)$('who').value=S.name}};
 const enter=i=>{
  const first=i>S.reached;
- S.room=i;S.reached=Math.max(S.reached,i);save();show('play');render();tick();
+ document.body.dataset.v=R[i].voice||'';S.room=i;S.reached=Math.max(S.reached,i);save();show('play');render();tick();
  if(first)report();
  const r=R[i];
  if(!S.seen[r.id]){S.seen[r.id]=1;save();dlg(`<p class="where">장소 ${i+1} / ${R.length}</p><h3 id="dt"><span lang="en">${esc(r.en||r.name)}</span></h3><p class="pr">${fmt(r.intro||'')}</p><button type="button" class="go" data-x>둘러보기</button>`)}
@@ -1058,8 +1074,8 @@ const finish=()=>{
  const ti=(GAME.titles||[]).find(t=>one*100>=t[0]*all.length);
  $('ttl').textContent=ti?`칭호: ${ti[1]}`:'';
  $('stats').innerHTML=`<div><b>${one}/${all.length}</b>힌트 없이 한 번에</div><div><b>${Math.floor(tot/60)}:${pad(tot%60)}</b>걸린 시간</div><div><b>${total(S.hints)}</b>본 힌트</div><div><b>${total(S.wrong)}</b>틀린 답</div>`;
- $('rev').innerHTML=again.length?`<h2>다시 볼 문제 ${again.length}개</h2><p class="s">틀렸거나 힌트를 본 문제를 모았다.</p>${again.map(({r,l,w,h})=>`<article class="rv"><p class="where" style="margin:0">${esc(r.short||r.name)}, ${esc(l.title)}</p><p class="q" lang="en">${fmt(l.q||l.ask||l.title)}</p><p class="an">정답 ${fmt([].concat(l.answer)[0])}</p>${whyBox(l)}<p class="s">${[w&&`틀린 답 ${w}번`,h&&`본 힌트 ${h}개`].filter(Boolean).join(', ')}</p></article>`).join('')}`:'<h2>다시 볼 문제 없음</h2><p class="s">모든 자물쇠를 힌트 없이 한 번에 열었다.</p>';
- $('exp').innerHTML=`<h2>오늘 만난 표현</h2>${R.map(r=>{const w=r.locks.flatMap(l=>l.words||[]);return w.length?`<details class="ex"><summary>${esc(r.en||r.name)}, ${w.length}개</summary><dl>${w.map(([a,b])=>`<div><dt lang="en">${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></details>`:''}).join('')}`;
+ $('rev').innerHTML=again.length?`<h2>다시 볼 문제 ${again.length}개</h2><p class="s">틀렸거나 힌트를 본 문제를 모았다.</p>${again.map(({r,l,w,h})=>`<article class="rv" data-v="${esc(r.voice||'')}"><p class="where" style="margin:0">${esc(r.short||r.name)}, ${esc(l.title)}</p><p class="q" lang="en">${fmt(l.q||l.ask||l.title)}</p><p class="an">정답 ${fmt([].concat(l.answer)[0])}</p>${whyBox(l)}<p class="s">${[w&&`틀린 답 ${w}번`,h&&`본 힌트 ${h}개`].filter(Boolean).join(', ')}</p></article>`).join('')}`:'<h2>다시 볼 문제 없음</h2><p class="s">모든 자물쇠를 힌트 없이 한 번에 열었다.</p>';
+ $('exp').innerHTML=`<h2>오늘 만난 표현</h2>${R.map(r=>{const w=r.locks.flatMap(l=>l.words||[]);return w.length?`<details class="ex" data-v="${esc(r.voice||'')}"><summary>${esc(r.en||r.name)}, ${w.length}개</summary><dl>${w.map(([a,b])=>`<div><dt lang="en">${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></details>`:''}).join('')}`;
  const d=new Date(S.end);
  $('who2').textContent=`${S.name}, ${d.getMonth()+1}월 ${d.getDate()}일 ${d.getHours()}시 ${pad(d.getMinutes())}분 탈출`;
 };
@@ -1091,7 +1107,7 @@ $('play').addEventListener('click',e=>{
  else if('c' in b.dataset){const c=r.clues.find(x=>x.id===b.dataset.c);if(c)openClue(c)}
  else if(b.id==='nx')next();
 });
-$('bSolve').onclick=()=>dlg(`<h3 id="dt">해설 모아 보기</h3>${R.map(r=>r.locks.map(l=>`<h4>${esc(r.short||r.name)}, ${esc(l.title)}</h4><p class="an" style="font-weight:700">정답 ${esc([].concat(l.answer)[0])}</p>${whyOf(l)}`).join('')).join('')}<button type="button" class="go" data-x>닫기</button>`);
+$('bSolve').onclick=()=>dlg(`<h3 id="dt">해설 모아 보기</h3>${R.map(r=>`<div class="v" data-v="${esc(r.voice||'')}">${r.locks.map(l=>`<h4>${esc(r.short||r.name)}, ${esc(l.title)}</h4><p class="an" style="font-weight:700">정답 ${esc([].concat(l.answer)[0])}</p>${whyOf(l)}`).join('')}</div>`).join('')}<button type="button" class="go" data-x>닫기</button>`);
 $('bAgain').onclick=askReset;
 
 /* 시작 */
@@ -1102,5 +1118,120 @@ S=load();
 if(S&&S.v!==1)S=null;
 if(S&&S.end)finish();else showStart();
 }</script>
+<script>
+/* 영어 듣기.
+   영어가 든 글 끝에 스피커 단추를 붙인다. 누르면 그 글에서 영어만 읽고, 다시 누르면 멈춘다. 우리말이 섞인 글에서는 영어 부분만 골라 읽는다.
+   기기에 영어 목소리가 없으면 단추가 나오지 않는다. 문제를 바꾸어도 여기는 고치지 않아도 된다. */
+(()=>{
+const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window&&'MutationObserver' in window?speechSynthesis:null;
+if(!TTS)return;
+/* HOST: 단추를 붙일 글. OPTION: 단추를 옆에 붙일 보기. OFF: 단추를 붙이지 않는 곳. QUIET: 읽지 않는 부분. */
+const HOST='p,li,h1,h2,h3,h4,summary,.joke>b,.card,.cks>div,.wh>small,dl>div';
+const OPTION='.pick [data-o]';
+const OFF='.ko,#stat';
+const QUIET='svg,button,summary,details,input,textarea,output,.gr,.sr,[aria-hidden=true]';
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg>';
+/* 끝말이나 뒤섞인 글자처럼 낱말이 아닌 것은 읽지 않는다. */
+const NOT=/^(ie|er|est|ed|ing|ly|es|omeh|emoh|jlft)$/i;
+const KO=/[ㄱ-ㆎ가-힣]/,EN=/[A-Za-z\u00c0-\u024f]{2}/;
+
+/* 글에서 읽을 영어를 고른다. 우리말이 섞이면 우리말에서 끊고, 영어가 든 조각만 한 번씩 남긴다. */
+const text=n=>{let s='';n.childNodes.forEach(c=>{
+ if(c.nodeType===3){s+=c.data;return}
+ if(c.nodeType!==1)return;
+ if(c.matches('.blot,.bk')){s+=' … ';return}
+ if(c.matches(QUIET))return;
+ const t=text(c),next=c.nextSibling;
+ if(/^(DIV|P|LI|DT|DD|DL|UL|OL|BR|SMALL|H\d|FIGCAPTION)$/.test(c.tagName)||n.matches('.ws'))s+='\n'+t+'\n';
+ else s+=t+(c.tagName==='B'&&next&&/^["“‘'(A-Za-z0-9]/.test(next.textContent)?'\n':'');
+});return s};
+const trim=p=>p.replace(/^[\s.,;:!?()[\]{}「」‘’“”'"·…~/=→−–—+*-]+/,'').replace(/[\s,;:()[\]{}「」‘’“”'"~/=→−–—+*-]+$/,'').replace(/,\s*\d[\d:.,]*$/,'');
+const calm=l=>{ /* 모두 대문자인 글은 한 글자씩 읽는 목소리가 있어 소문자로 바꾼다. */
+ if(!/[a-z]/.test(l)&&/[A-Z]{2}[^A-Z]+[A-Z]{2}/.test(l))l=l.replace(/’S\b/g,'’s').replace(/\b(?!(?:AM|PM|TV|UK|US|USA|OK)\b)[A-Z]{2,}\b/g,w=>w.toLowerCase());
+ return l.replace(/\b[A-Z]{4,}\b/g,w=>/[AEIOUY]/.test(w)?w[0]+w.slice(1).toLowerCase():w).replace(/\b[B-DF-HJ-NP-TV-Z][AEIOU][B-DF-HJ-NP-TV-Z]\b/g,w=>w.toLowerCase());
+};
+const flow=p=>p.split('\n').map(calm).join('\n').replace(/[^\S\n]+/g,' ').replace(/ ?\n ?/g,'\n').trim()
+ .replace(/([^\s.!?,:;…—-])(["”’)]*)\n\n+/g,'$1$2. ').replace(/([^\s.!?,:;…—-])(["”’)]*)\n/g,'$1$2, ').replace(/\s+/g,' ');
+const words=el=>{
+ const t=text(el).replace(/\u00a0/g,' ').replace(/[_~]{2,}/g,' … ').replace(/\s+\/\s+|\s*[→•·★☆]\s*/g,', '),seen={};
+ return(KO.test(t)?t.split(/[ㄱ-ㆎ가-힣]+|\n+/).map(trim):[t]).filter(p=>EN.test(p)&&!NOT.test(p)).map(flow).filter(p=>{const k=p.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();return k&&!seen[k]&&(seen[k]=1)}).map(p=>/[.!?…]["”’)]*$/.test(p)?p:p+'.');
+};
+/* 긴 글은 문장마다 끊어 차례로 읽는다. 한 번에 길게 읽히면 중간에 끊기는 브라우저가 있다. */
+const parts=t=>{const out=[];let s='';
+ t.replace(/([.!?…]["”’)]*)\s+(?=["“‘(]?[A-Z0-9])/g,'$1\n').split('\n').forEach(x=>(x.length>200?x.replace(/([;:,—])\s+/g,'$1\n').split('\n'):[x]).forEach(y=>{if(s&&(s+' '+y).length>160){out.push(s);s=y}else s=s?s+' '+y:y}));
+ if(s)out.push(s);return out};
+
+/* 목소리. 장난스러운 목소리를 빼고 그 나라 발음을 먼저 고른다. */
+const voices=()=>{try{return TTS.getVoices()||[]}catch(e){return[]}};
+const ODD=/\b(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|eSpeak)\b/i;
+const voice=L=>{
+ const en=voices().filter(v=>/^en/i.test(v.lang)),fit=en.filter(v=>!ODD.test(v.name)),vs=fit.length?fit:en;
+ const c=[L,L==='en-AU'?'en-GB':'en-US','en-US'].map(l=>vs.filter(v=>v.lang.replace('_','-').toLowerCase()===l.toLowerCase())).find(x=>x.length)||vs;
+ return c.find(v=>v.default)||c.find(v=>/natural|enhanced|premium|google|samantha|daniel|karen/i.test(v.name))||c[0]||null;
+};
+
+/* 읽기와 멈추기 */
+let cur=null;
+const off=()=>{if(!cur)return;const c=cur;cur=null;clearInterval(c.t);c.b.setAttribute('aria-pressed','false');c.b.setAttribute('aria-label','영어 듣기')};
+const stop=()=>{if(!cur)return;off();try{TTS.cancel()}catch(e){}};
+const play=(b,el)=>{
+ const again=cur&&cur.b===b;off();
+ try{TTS.cancel();if(TTS.paused)TTS.resume()}catch(e){}
+ document.querySelectorAll('#sy').forEach(x=>{if(x.dataset.on){x.dataset.on='';x.querySelector('span').textContent='들어 보기'}});
+ const s=words(el).join(' '),ps=again?[]:parts(s);if(!ps.length)return;
+ const at=el.closest('[data-v]'),L=at&&at.dataset.v||'en-US',v=voice(L),c=cur={b,s};
+ const end=()=>{if(cur===c)off()};
+ c.us=ps.map(t=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang.replace('_','-'):L;if(v)u.voice=v;u.rate=.88;u.onerror=end;return u});
+ c.us[c.us.length-1].onend=end;
+ b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','그만 듣기');
+ c.us.forEach(u=>TTS.speak(u));
+ let idle=0;c.t=setInterval(()=>{idle=TTS.speaking||TTS.pending?0:idle+1;if(idle>2)end()},500);
+};
+
+/* 단추 붙이기 */
+const ears=new WeakMap(),owner=new WeakMap();
+const make=el=>{const b=document.createElement('button');b.type='button';b.className='ear';b.innerHTML=ICON;b.setAttribute('aria-label','영어 듣기');b.setAttribute('aria-pressed','false');ears.set(el,b);owner.set(b,el);return b};
+const place=(el,b)=>{
+ const dt=[...el.children].find(c=>c.tagName==='DT'&&EN.test(c.textContent));
+ const kids=[...el.childNodes].filter(n=>n.nodeType===3?n.data.trim():n.nodeType===1&&!n.matches(QUIET));
+ let i=kids.length-1;while(i>0&&KO.test(kids[i].textContent)&&!EN.test(kids[i].textContent))i--;
+ const k=dt||kids[i];
+ if(!k)el.append(b);else if(k.nodeType===1&&(k===dt||i<kids.length-1||k.tagName==='DD'))k.append(b);else k.after(b);
+};
+const add=el=>{
+ const old=ears.get(el);
+ if(old&&old.isConnected||el.closest(OFF)||el.closest('button')||el.parentElement.closest(HOST))return;
+ const box=el.closest('#box');if(box&&box.querySelector('#sy')&&el.matches('.card,.talk p,.st'))return; /* ‘들어 보기’가 읽는 글 */
+ const s=words(el).join(' ');
+ if(old&&cur&&cur.b===old&&cur.s!==s)stop(); /* 같은 자리의 글이 바뀌면 멈춘다. */
+ if(s)place(el,old||make(el));
+};
+const side=el=>{
+ if(el.parentElement.matches('.earw')||el.closest(OFF)||!words(el).length)return;
+ const on=document.activeElement===el,w=document.createElement('span');w.className='earw';
+ el.replaceWith(w);w.append(el,make(el));
+ if(on)el.focus({preventScroll:true});
+};
+const scan=root=>{
+ const up=root.closest(HOST);if(up)add(up);
+ root.querySelectorAll(HOST).forEach(add);
+ root.querySelectorAll(OPTION).forEach(side);
+};
+new MutationObserver(ms=>{
+ new Set(ms.map(m=>m.target)).forEach(t=>{if(t.nodeType===1&&t.isConnected)scan(t)});
+ if(cur&&!cur.b.isConnected)stop();
+}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{
+ const t=e.target.closest?e.target:null,b=t&&t.closest('.ear');
+ if(b){e.preventDefault();e.stopPropagation();play(b,owner.get(b))}else if(t&&t.closest('#sy'))off();
+},true);
+addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+const check=()=>{const v=voices();document.documentElement.classList.toggle('noear',v.length>0&&!v.some(x=>/^en/i.test(x.lang)))};
+if(TTS.addEventListener)TTS.addEventListener('voiceschanged',check);else TTS.onvoiceschanged=check;
+check();scan(document.body);
+window.EARS={scan,words,parts,voice,of:b=>owner.get(b)};
+})();
+</script>
 </body>
 </html>
