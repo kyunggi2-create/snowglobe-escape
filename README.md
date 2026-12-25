@@ -41,7 +41,8 @@
 | `passport/문제-바꾸는-방법.md` | Christmas Passport의 문제를 바꾸는 방법 |
 | `blackcat/index.html` | One Eye Open 게임 전체. 기록을 보내지 않는 공개용입니다 |
 | `blackcat/class/index.html` | One Eye Open의 기록을 구글 폼으로 보내는 수업용 |
-| `knocking/index.html` | 새벽 네 시의 노크 게임 전체 |
+| `knocking/index.html` | 새벽 네 시의 노크 게임 전체. 기록을 보내지 않는 공개용입니다 |
+| `knocking/class/index.html` | 새벽 네 시의 노크의 기록을 구글 폼으로 보내는 수업용 |
 | `knocking/fonts-license` | 새벽 네 시의 노크에 든 글꼴의 사용 허가서 |
 | `tools/playthrough-test.js` | 설정을 읽어 끝까지 자동으로 풀어 보는 테스트 |
 | `tools/contact-sheet.py` | 캡처 여러 장을 한 장으로 이어 붙이는 도구 |
@@ -127,10 +128,14 @@ node tools/playthrough-test.js passport/index.html
 
 게임 주소: https://kyunggi2-create.github.io/snowglobe-escape/knocking/
 
+기록을 보내지 않는 공개용 주소입니다. 끝에 `class/`가 붙은 주소는 게임을 만든 선생님의 수업용입니다. 수업용 주소로 풀면 팀 이름과 푼 기록이 그 선생님의 구글 폼으로 들어가므로, 다른 학교에서는 공개용 주소를 써 주세요.
+
 - 교실에서 하는 방식과 학교 곳곳에서 카드를 찾는 방식 가운데 하나를 고릅니다.
 - 문제마다 ‘푸는 방법’이 있고, 문제를 맞히면 ‘해설 보기’에서 정답인 이유와 오답인 이유를 볼 수 있습니다. 두 단추는 여러 번 눌러도 등불의 기름이 줄지 않습니다. 기름은 틀린 답을 내거나 힌트를 볼 때만 줄어듭니다.
 - 영어 글 끝의 스피커 단추를 누르면 기기에 있는 영어 목소리가 글을 읽어 줍니다.
 - 카드를 찾는 방식에는 인쇄한 단서 카드가 필요합니다. 카드에 정답이 있어 이 저장소에는 넣지 않았습니다.
 - 글꼴과 그림이 파일 하나에 들어 있어 `knocking/index.html`을 내려받으면 인터넷이 없어도 열립니다.
-- 팀 이름과 판결문은 게임을 연 브라우저에만 저장되고 밖으로 보내지 않습니다.
+- 공개용 주소에서는 팀 이름과 판결문이 게임을 연 브라우저에만 저장되고 밖으로 나가지 않습니다.
+- 수업용 주소의 기록은 이 게임 전용 구글 폼으로 들어가고, 줄 맨 앞에 `NK`가 붙습니다. 판결문은 수업용 주소에서도 보내지 않습니다.
+- 수업용 파일은 공개용 파일과 `KEY` 한 줄이 다르고, 맨 끝에 기록을 보내는 코드가 더 있습니다. 문제를 고칠 때는 두 파일을 함께 고칩니다.
 - 글꼴은 Hahmlet, Rozha One, Libre Caslon Text이고 모두 SIL Open Font License 1.1을 따릅니다.
