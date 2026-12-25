@@ -1053,11 +1053,12 @@ const parts=t=>{const out=[];let s='';
  t.replace(/([.!?…]["”’)]*)\s+(?=["“‘(]?[A-Z0-9])/g,'$1\n').split('\n').forEach(x=>(x.length>200?x.replace(/([;:,—])\s+/g,'$1\n').split('\n'):[x]).forEach(y=>{if(s&&(s+' '+y).length>160){out.push(s);s=y}else s=s?s+' '+y:y}));
  if(s)out.push(s);return out};
 
-/* 목소리. 장난스러운 목소리를 빼고 그 나라 발음을 먼저 고른다. */
+/* 목소리. 장난스러운 목소리를 빼고 그 나라 발음을 먼저 고른다. 인터넷으로 읽는 목소리는 인터넷이 될 때만 쓴다. */
 const voices=()=>{try{return TTS.getVoices()||[]}catch(e){return[]}};
 const ODD=/\b(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|eSpeak)\b/i;
-const voice=L=>{
- const en=voices().filter(v=>/^en/i.test(v.lang)),fit=en.filter(v=>!ODD.test(v.name)),vs=fit.length?fit:en;
+const usable=(v,own)=>/^en/i.test(v.lang)&&(v.localService!==false||!own&&navigator.onLine!==false);
+const voice=(L,own)=>{
+ const en=voices().filter(v=>usable(v,own)),fit=en.filter(v=>!ODD.test(v.name)),vs=fit.length?fit:en;
  const c=[L,L==='en-AU'?'en-GB':'en-US','en-US'].map(l=>vs.filter(v=>v.lang.replace('_','-').toLowerCase()===l.toLowerCase())).find(x=>x.length)||vs;
  return c.find(v=>v.default)||c.find(v=>/natural|enhanced|premium|google|samantha|daniel|karen/i.test(v.name))||c[0]||null;
 };
@@ -1066,14 +1067,16 @@ const voice=L=>{
 let cur=null;
 const off=()=>{if(!cur)return;const c=cur;cur=null;clearInterval(c.t);c.b.setAttribute('aria-pressed','false');c.b.setAttribute('aria-label','영어 듣기')};
 const stop=()=>{if(!cur)return;off();try{TTS.cancel()}catch(e){}};
-const play=(b,el)=>{
+const play=(b,el,own)=>{
  const again=cur&&cur.b===b;off();
  try{TTS.cancel();if(TTS.paused)TTS.resume()}catch(e){}
  document.querySelectorAll('#sy').forEach(x=>{if(x.dataset.on){x.dataset.on='';x.querySelector('span').textContent='들어 보기'}});
  const s=words(el).join(' '),ps=again?[]:parts(s);if(!ps.length)return;
- const at=el.closest('[data-v]'),L=at&&at.dataset.v||'en-US',v=voice(L),c=cur={b,s};
+ const at=el.closest('[data-v]'),L=at&&at.dataset.v||'en-US',v=voice(L,own),c=cur={b,s};
  const end=()=>{if(cur===c)off()};
- c.us=ps.map(t=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang.replace('_','-'):L;if(v)u.voice=v;u.rate=.88;u.onerror=end;return u});
+ /* 인터넷으로 읽는 목소리가 막히면 기기에 든 목소리로 처음부터 다시 읽는다. */
+ const fail=()=>{if(cur!==c)return;off();if(!own&&v&&v.localService===false&&voice(L,1))play(b,el,1)};
+ c.us=ps.map(t=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang.replace('_','-'):L;if(v)u.voice=v;u.rate=.88;u.onerror=fail;return u});
  c.us[c.us.length-1].onend=end;
  b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','그만 듣기');
  c.us.forEach(u=>TTS.speak(u));
@@ -1119,8 +1122,9 @@ document.addEventListener('click',e=>{
 },true);
 addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-const check=()=>{const v=voices();document.documentElement.classList.toggle('noear',v.length>0&&!v.some(x=>/^en/i.test(x.lang)))};
+const check=()=>{const v=voices();document.documentElement.classList.toggle('noear',v.length>0&&!v.some(x=>usable(x)))};
 if(TTS.addEventListener)TTS.addEventListener('voiceschanged',check);else TTS.onvoiceschanged=check;
+addEventListener('online',check);addEventListener('offline',check);
 check();scan(document.body);
 window.EARS={scan,words,parts,voice,of:b=>owner.get(b)};
 })();
