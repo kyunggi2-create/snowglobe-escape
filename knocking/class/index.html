@@ -35,6 +35,7 @@ ol, ul { list-style: none; }
 h1, h2 { text-wrap: balance; line-height: 1.3; }
 h1:focus { outline: none; }
 small { font-size: .82em; font-weight: 450; }
+#live { top: 0; left: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* 단추와 입력 칸 */
@@ -161,12 +162,25 @@ body[data-step="c4"] #scene svg { touch-action: none; }
 .paper .g:hover { background: rgb(176 80 106 / .2); }
 .cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; margin-bottom: .7rem; }
 .seg { display: flex; border: 2px solid var(--rust); border-radius: 6px; overflow: hidden; }
-.seg button { min-height: 40px; padding: .2rem .75rem; border-radius: 0; font-size: .85rem; font-weight: 650; color: var(--rust); }
+.seg button { flex: 1 1 auto; min-height: 40px; padding: .2rem .7rem; text-align: center; border-radius: 0; font-size: .85rem; font-weight: 650; color: var(--rust); }
 .seg button[aria-pressed="true"] { background: var(--rust); color: #fff6ea; }
 .seg button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
 .seg.dark { border-color: var(--w4); }
 .seg.dark button { color: var(--bone); }
 .seg.dark button[aria-pressed="true"] { background: var(--eye); color: var(--soot); }
+
+/* 우리말 뜻. 이야기 글과 구별되게 고딕 글꼴을 씁니다. */
+.ko { font-family: var(--typed); font-weight: 500; word-break: keep-all; overflow-wrap: anywhere; }
+.paper .ko { margin-top: .3rem; font-size: .98rem; line-height: 1.7; color: #5a2029; }
+.scrap .ko, .scraps .ko { display: block; margin-top: .15rem; font-size: .92rem; color: #5a2029; }
+
+/* 영어 아래의 ‘우리말로 보기’ */
+.kor { display: grid; gap: .45rem; justify-items: start; margin-top: .4rem; }
+.kor > .soft { min-height: 44px; padding: .3rem .9rem; font-size: .92rem; }
+.kor > .ko { font-size: 1rem; line-height: 1.7; color: inherit; }
+.pick .ko, .chip .ko { display: block; font-size: .92rem; line-height: 1.5; }
+.dial > span { flex: 1 1 0; }
+.dial > .ko { flex: 0 0 100%; font-size: .92rem; line-height: 1.5; }
 
 .task { border-top: 2px solid var(--w6); padding-top: 1.1rem; }
 .task > * + * { margin-top: .8rem; }
@@ -197,30 +211,47 @@ body[data-step="c4"] #scene svg { touch-action: none; }
 .sheet p[lang="en"] { font-size: 1.08rem; }
 .x { position: absolute; top: .55rem; right: .6rem; margin: 0 !important; font-weight: 650; color: var(--eye); }
 
-/* 응접실의 이유 지우기 */
+/* 응접실의 이유 지우기. 번호가 붙은 줄은 누르는 차례이고, 지금 할 차례만 밝게 나옵니다. */
+.ex { font: 450 .95rem/1.65 var(--typed); background: var(--w8); border-radius: 6px; padding: .7rem .95rem; }
+.stp { display: flex; align-items: flex-start; gap: .6rem; font: 600 1rem/1.6 var(--typed); color: var(--dim); }
+.stp b { flex: none; display: grid; place-items: center; width: 1.6em; height: 1.6em; border: 2px solid currentColor; border-radius: 50%; font-size: .92em; line-height: 1; }
+.stp.now { color: var(--bone); }
+.stp.now b { background: var(--eye); border-color: var(--eye); color: var(--soot); }
 .motives { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-.motive { display: grid; align-content: center; padding: .55rem .8rem; }
+.motive { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; column-gap: .75rem; padding: .55rem .8rem; }
+.motive::before { content: ""; grid-row: 1 / 3; width: 1.25rem; height: 1.25rem; border: 2px solid var(--dim); border-radius: 50%; }
+.motive[aria-pressed="true"]::before { border: .38rem solid var(--eye); background: var(--soot); }
+.motive.out::before { content: "지움"; width: auto; height: auto; padding: 0 .35em; border: 2px solid #ff8d9c; border-radius: 4px; color: #ff8d9c; font: 750 .8rem/1.5 var(--typed); transform: rotate(-4deg); }
 .motive small { color: var(--dim); font-family: var(--ko); }
 .motive[aria-pressed="true"] { border-color: var(--eye); background: #26343a; }
 .motive.out { opacity: .75; }
-.motive.out span { text-decoration: line-through 2px var(--heart); }
-.lines { display: grid; gap: .1rem; margin: 0 -.6rem; }
-.ln { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: .5rem; padding: .3rem .6rem; font-size: 1.08rem; line-height: 1.65; border-radius: 5px; cursor: pointer; }
+.motive.out span, .motive.out small { text-decoration: line-through 2px var(--heart); }
+.lines { display: grid; gap: .4rem; margin: 0 -.6rem; }
+.ln { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: .5rem; padding: .3rem .6rem; font-size: 1.08rem; line-height: 1.65; border-radius: 5px; box-shadow: 0 0 0 1.5px rgb(138 33 55 / .26); cursor: pointer; }
 .ln:hover { background: rgb(176 80 106 / .1); }
-.ln.on { background: rgb(94 152 166 / .34); }
+.ln.on { background: rgb(94 152 166 / .34); box-shadow: 0 0 0 2px var(--eyed); }
+.ln .ko { display: none; grid-column: 2 / -1; margin: 0; }
+.ln.known .ko, .lines.all .ko { display: block; }
+.lines.done .ln { grid-template-columns: 1fr auto; }
+.lines.done .ko { grid-column: 1 / -1; }
 .dot { min-height: 0; padding: 0; width: 1.25rem; height: 1.25rem; margin-top: .28rem; border: 2px solid var(--rust); border-radius: 50%; }
 .dot[aria-pressed="true"] { border: .38rem solid var(--rust); }
 .dot:focus-visible { outline-color: var(--ink); }
 .ln.cut > span { text-decoration: underline 3px var(--heart); text-underline-offset: .3em; }
 .ln i { font: 750 .85rem/1.5 var(--ko); color: #b01f38; border: 2px solid #b01f38; border-radius: 4px; padding: 0 .4em; transform: rotate(-4deg); margin-top: .15rem; }
-.dock.live { position: sticky; bottom: 0; }
-.dock { padding: .8rem 0; background: linear-gradient(transparent, var(--w9) 32%); }
+.dock { display: grid; gap: .6rem; padding: .3rem 0; }
+.dock.live { position: sticky; bottom: calc(.5rem + env(safe-area-inset-bottom)); z-index: 3; padding: .8rem .9rem; background: var(--w7); border: 2px solid var(--eye); border-radius: 8px; box-shadow: 0 6px 24px rgb(18 6 10 / .7); }
+.dock .fb { padding: 0; background: none; }
+.dock .fb.no { color: #ffb9c4; }
+.pair { display: grid; gap: .2rem; font: 450 .95rem/1.5 var(--typed); }
+.pair > div { display: grid; grid-template-columns: 2.6rem 1fr; }
+.pair dt { color: var(--eye); font-weight: 700; }
 .dock .main { width: 100%; }
 .lockin { font: 700 1.6rem/1 var(--en) !important; letter-spacing: .5em; text-transform: uppercase; }
 
 /* 숫자 자물쇠, 소리, 널빤지 */
 .dials { display: grid; gap: .5rem; }
-.dial { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem .5rem .5rem .95rem; background: var(--w8); border-radius: 6px; }
+.dial { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem 1rem; padding: .5rem .5rem .5rem .95rem; background: var(--w8); border-radius: 6px; }
 .dial > div { display: flex; align-items: center; flex: none; }
 .dial button { width: 48px; height: 48px; font-size: 1.5rem; text-align: center; padding: 0; color: var(--eye); }
 .dial button:hover:not(:disabled) { background: var(--w6); }
@@ -270,6 +301,7 @@ button.ev:hover { border-color: var(--eye); }
 .riddle .main { background: var(--soot); color: var(--bone); }
 .riddle .main:hover { background: var(--w7); }
 .riddle input { background: #f5fbfb; color: var(--soot); border-color: var(--soot); }
+.riddle input::placeholder { color: #56666b; opacity: 1; }
 .riddle input:focus-visible { outline-color: var(--soot); border-color: var(--soot); }
 .riddle .g { text-decoration-color: var(--rust); }
 .riddle .fb { background: #7b1f33; color: #fff3ec; }
@@ -277,6 +309,7 @@ button.ev:hover { border-color: var(--eye); }
 .paper.strip { padding-block: 1rem 1.15rem; }
 .paper.strip h2 { margin-bottom: .3rem; }
 .paper.strip p { font-style: normal; font-size: 1.15rem; }
+.paper.strip p.ko { font-size: .98rem; }
 
 /* 판결문과 보고서 */
 form[data-form="verdict"] > * + * { margin-top: 1.4rem; }
@@ -318,8 +351,8 @@ dialog::backdrop { background: rgb(18 6 10 / .78); }
 /* 게임 방법, 푸는 방법, 해설. 이야기 글과 구별되게 고딕 글꼴을 씁니다. */
 .fold { display: grid; gap: .6rem; justify-items: start; }
 .fold > .soft { min-height: 44px; padding: .35rem .95rem; }
-.fold > .soft::after { content: ""; display: inline-block; width: .42em; height: .42em; margin-left: .6em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.2em) rotate(45deg); }
-.fold > .soft[aria-expanded="true"]::after { transform: translateY(.08em) rotate(225deg); }
+.fold > .soft::after, .kor > .soft::after { content: ""; display: inline-block; width: .42em; height: .42em; margin-left: .6em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.2em) rotate(45deg); }
+.fold > .soft[aria-expanded="true"]::after, .kor > .soft[aria-expanded="true"]::after { transform: translateY(.08em) rotate(225deg); }
 .help, .steps { font-family: var(--typed); font-size: .97rem; line-height: 1.7; }
 .help { width: 100%; background: var(--w8); border-radius: 6px; padding: .9rem 1.1rem 1rem; }
 .help h3 { margin: 0; font: 700 .97rem/1.6 var(--typed); color: var(--eye); }
@@ -357,6 +390,7 @@ dialog::backdrop { background: rgb(18 6 10 / .78); }
   #bar { position: sticky; top: 0; z-index: 4; }
   #panel > * { margin-inline: auto; }
   .sheet + * { margin-top: 0 !important; }
+  #won, #s1, #s2, #lock, .planks { scroll-margin-top: 4.4rem; }
   body[data-step="c1"] #panel::after, body[data-step="c5"] #panel::after { height: 14rem; }
 }
 @media (min-width: 980px) and (max-width: 1180px) {
@@ -404,6 +438,8 @@ button.ear.ear::after{content:"";position:absolute;inset:-5px}
 button.ear.ear svg{display:block;float:none;width:19px;height:19px;margin:0}
 button.ear.ear[aria-pressed=true]{background:#ffd45e;color:#1d1a16}
 .earw{position:relative;display:grid}
+/* 밝은 바탕 위의 스피커는 어두운 색으로 */
+.scrap + button.ear.ear, .pick.on + button.ear.ear, .chip.on + button.ear.ear { color: var(--ink); }
 .earw>button.ear.ear{position:absolute;top:4px;right:4px;margin:0}
 .noear .ear{display:none!important}
 .mute{display:none}
@@ -443,6 +479,9 @@ html:not(.noear) .earw > button:not(.ear) { padding-right: calc(.45rem + 40px); 
    o: 에드거 앨런 포의 단편 "The Tell-Tale Heart"(1843) 원문입니다. 줄인 곳은 …로 표시했습니다.
       tests/check_text.py가 o의 글이 원문과 글자까지 같은지 대조합니다.
    e: 같은 내용을 쉬운 영어로 새로 쓴 글입니다.
+   k: 원문의 우리말 뜻입니다. 글 위의 ‘우리말 뜻’을 누르거나 응접실에서 문장을 누르면 나옵니다.
+   이름이 K로 끝나는 글(sayK, tK, hintK, atK 등)은 새로 지은 영어의 우리말 뜻입니다. 영어 아래의 ‘우리말로 보기’를 누르면 나옵니다.
+      영어를 고치면 우리말 뜻도 함께 고칩니다. 보기의 우리말 뜻은 보기마다 맨 뒤에 적습니다.
    낱말 뜻은 {본문에 보일 말|뜻} 또는 {본문에 보일 말|기본형|뜻}으로 적습니다. */
 
 const STORY = {
@@ -455,13 +494,14 @@ const STORY = {
     { id: 'end', ko: '심문', en: 'The questioning', go: '심문 시작하기' },
   ],
 
-  /* 원문 쪽지. 문단마다 원문과 쉬운 영어를 나란히 둡니다. */
+  /* 원문 쪽지. 문단마다 원문, 쉬운 영어, 우리말 뜻을 나란히 둡니다. */
   pages: {
     record: {
       name: '경찰서 기록',
       p: [{
         o: `A {shriek|날카로운 비명} had been heard by a {neighbour|이웃} during the night; {suspicion|의심} of {foul play|살인처럼 흉악한 범죄} had been {aroused|arouse|불러일으키다}; information had been {lodged|lodge|(신고를) 접수하다} at the police office, and they (the officers) had been {deputed|depute|일을 맡겨 보내다} to {search|샅샅이 살피다} the {premises|건물과 그 땅}.`,
         e: `Someone living nearby heard a scream in the night. People feared that a terrible crime had happened. The police were told about it, and officers were sent to search the house.`,
+        k: `밤중에 한 이웃이 비명을 들었다. 흉악한 범죄가 일어났다는 의심이 생겨 경찰서에 신고가 들어왔고, 경관들이 그 집을 살피러 왔다.`,
       }],
     },
     knock: {
@@ -469,31 +509,36 @@ const STORY = {
       p: [{
         o: `As the bell {sounded|sound|소리로 알리다} the hour, there came a {knocking|문 두드리는 소리} at the street door.`,
         e: `When the bell rang four times, someone knocked at the front door.`,
+        k: `시각을 알리는 종이 울릴 때, 길 쪽으로 난 문을 두드리는 소리가 났다.`,
       }],
     },
     m1: {
-      name: '수기 첫째 장',
+      name: '일기 첫째 장',
       torn: true,
       s: [
-        { o: `It is impossible to say how first the idea entered my brain; but once {conceived|conceive|(생각을) 품다}, it {haunted|haunt|머릿속을 떠나지 않다} me day and night.`, e: `I cannot say how the idea first came to me, but once it came, I thought about it day and night.` },
-        { o: `{Object|목적} there was none.`, e: `I had no goal.`, soft: { money: '목적이 없었다는 말입니다. 돈 이야기를 직접 하는 문장이 따로 있습니다.' } },
-        { o: `{Passion|격한 감정} there was none.`, e: `I had no strong anger.`, hits: ['hate'] },
-        { o: `I loved the old man.`, e: `I loved the old man.`, hits: ['hate'] },
-        { o: `He had never {wronged|wrong|해를 입히다} me.`, e: `He had never hurt me.`, hits: ['harm'] },
-        { o: `He had never given me {insult|모욕}.`, e: `He had never said a rude word to me.`, hits: ['insult'] },
-        { o: `For his gold I had no {desire|욕심}.`, e: `I did not want his gold.`, hits: ['money'] },
-        { o: `I think it was his eye! yes, it was this!`, e: `I think it was his eye. Yes, it was his eye!` },
-        { o: `He had the eye of a {vulture|죽은 고기를 먹는 독수리}—a {pale|창백한, 옅은} blue eye, with a {film|얇은 막} over it.`, e: `His eye was like the eye of a bird that eats dead animals. It was pale blue, and a thin skin covered it.` },
-        { o: `Whenever it fell upon me, my blood ran cold; and so {by degrees|조금씩}—very {gradually|서서히}—I made up my mind to`, e: `When it looked at me, I felt cold with fear, and so, little by little, I decided to` },
+        { o: `It is impossible to say how first the idea entered my brain; but once {conceived|conceive|(생각을) 품다}, it {haunted|haunt|머릿속을 떠나지 않다} me day and night.`, e: `I cannot say how the idea first came to me, but once it came, I thought about it day and night.`, k: `그 생각이 처음에 어떻게 머릿속에 들어왔는지는 말할 수 없다. 그러나 한번 품고 나니 그 생각이 밤낮으로 머릿속을 떠나지 않았다.` },
+        { o: `{Object|목적} there was none.`, e: `I had no goal.`, k: `목적은 없었다. (‘There was no object.’와 같은 뜻)`, soft: { money: '목적이 없었다는 말입니다. 돈 이야기를 직접 하는 문장이 따로 있습니다.', harm: '목적이 없었다는 말입니다. 노인이 해를 입힌 적이 있는지 직접 말하는 문장이 따로 있습니다.', insult: '목적이 없었다는 말입니다. 노인이 모욕한 적이 있는지 직접 말하는 문장이 따로 있습니다.', hate: '목적이 없었다는 말입니다. 노인을 미워했는지 직접 말하는 문장이 따로 있습니다.' } },
+        { o: `{Passion|격한 감정} there was none.`, e: `I had no strong anger.`, k: `격한 감정도 없었다. (‘There was no passion.’과 같은 뜻)`, hits: ['hate'],
+          soft: { money: '격한 감정이 없었다는 말입니다. 돈 이야기를 직접 하는 문장이 따로 있습니다.', harm: '격한 감정이 없었다는 말입니다. 노인이 해를 입힌 적이 있는지 직접 말하는 문장이 따로 있습니다.', insult: '격한 감정이 없었다는 말입니다. 노인이 모욕한 적이 있는지 직접 말하는 문장이 따로 있습니다.' } },
+        { o: `I loved the old man.`, e: `I loved the old man.`, k: `나는 그 노인을 사랑했다.`, hits: ['hate'],
+          soft: { harm: '노인을 사랑했다는 말입니다. 노인이 해를 입힌 적이 있는지 직접 말하는 문장이 따로 있습니다.', insult: '노인을 사랑했다는 말입니다. 노인이 모욕한 적이 있는지 직접 말하는 문장이 따로 있습니다.' } },
+        { o: `He had never {wronged|wrong|해를 입히다} me.`, e: `He had never hurt me.`, k: `노인은 내게 해를 입힌 적이 없다.`, hits: ['harm'] },
+        { o: `He had never given me {insult|모욕}.`, e: `He had never said a rude word to me.`, k: `노인은 나를 모욕한 적이 없다.`, hits: ['insult'] },
+        { o: `For his gold I had no {desire|욕심}.`, e: `I did not want his gold.`, k: `노인의 금화에는 욕심이 없었다.`, hits: ['money'] },
+        { o: `I think it was his eye! yes, it was this!`, e: `I think it was his eye. Yes, it was his eye!`, k: `내 생각에는 노인의 눈 때문이었다! 그렇다, 바로 이것이었다!` },
+        { o: `He had the eye of a {vulture|죽은 고기를 먹는 독수리}—a {pale|창백한, 옅은} blue eye, with a {film|얇은 막} over it.`, e: `His eye was like the eye of a bird that eats dead animals. It was pale blue, and a thin skin covered it.`, k: `노인의 한쪽 눈은 죽은 고기를 먹는 독수리의 눈 같았다. 옅은 푸른색이었고, 얇은 막이 덮여 있었다.` },
+        { o: `Whenever it fell upon me, my blood ran cold; and so {by degrees|조금씩}—very {gradually|서서히}—I made up my mind to`, e: `When it looked at me, I felt cold with fear, and so, little by little, I decided to`, k: `그 눈이 나를 볼 때마다 피가 차갑게 식었다. 그래서 조금씩, 아주 서서히 나는 마음을 정했다. (그 뒤는 찢겨 있습니다.)` },
       ],
     },
     m2: {
-      name: '수기 둘째 장',
+      name: '일기 둘째 장',
       p: [
         { o: `And every night, about midnight, I turned the {latch|빗장, 걸쇠} of his door and opened it—oh so gently! And then, when I had made an opening {sufficient|충분한} for my head, I put in a {dark lantern|덮개를 닫으면 빛이 새지 않는 등불}, all closed, closed, that no light shone out, and then I {thrust|불쑥 밀어 넣다} in my head. … It took me an hour to place my whole head within the opening so far that I could see him as he lay upon his bed.`,
-          e: `Every night, around midnight, I opened his door very gently. When it was open wide enough for my head, I put in a lantern. It was covered, so no light came out. Then I put in my head. It took me an hour before I could see him on his bed.` },
+          e: `Every night, around midnight, I opened his door very gently. When it was open wide enough for my head, I put in a lantern. It was covered, so no light came out. Then I put in my head. It took me an hour before I could see him on his bed.`,
+          k: `밤마다 자정 무렵이면 나는 노인의 방문 빗장을 돌려 문을 열었다. 아, 얼마나 살살 열었는지! 머리가 들어갈 만큼 문이 열리면 먼저 등불을 넣었다. 덮개를 꼭꼭 닫아 빛이 조금도 새지 않는 등불이었다. 그다음에 머리를 들이밀었다. … 침대에 누운 노인이 보일 만큼 머리를 다 넣는 데 한 시간이 걸렸다.` },
         { o: `… I {undid|undo|풀다, 열다} it just so much that a single thin {ray|빛줄기} fell upon the vulture eye. And this I did for seven long nights—every night just at midnight—but I found the eye always closed; and so it was impossible to do the work; for it was not the old man who {vexed|vex|괴롭히다} me, but his {Evil Eye|불행을 가져온다고 믿은 사악한 눈}.`,
-          e: `I opened the lantern just a little, so that one thin line of light fell on the eye. I did this for seven nights, always at midnight. But the eye was always closed, so I could not do the work. The old man did not trouble me. His Evil Eye did.` },
+          e: `I opened the lantern just a little, so that one thin line of light fell on the eye. I did this for seven nights, always at midnight. But the eye was always closed, so I could not do the work. The old man did not trouble me. His Evil Eye did.`,
+          k: `… 나는 가느다란 빛 한 줄기만 그 독수리 눈에 떨어지도록 덮개를 아주 조금 열었다. 이 일을 일곱 밤이나 했다. 밤마다 꼭 자정에 했다. 그러나 눈은 늘 감겨 있어서 그 일을 할 수 없었다. 나를 괴롭힌 것은 노인이 아니라 그의 사악한 눈이었기 때문이다.` },
       ],
     },
     dark: {
@@ -501,18 +546,22 @@ const STORY = {
       p: [{
         o: `His room was as black as {pitch|새까만 역청 (as black as pitch: 칠흑같이 어두운)} with the thick darkness`,
         e: `His room was completely dark.`,
+        k: `노인의 방은 짙은 어둠에 싸여 칠흑같이 캄캄했다`,
       }],
     },
     m3: {
-      name: '수기 셋째 장',
+      name: '일기 셋째 장',
       torn: true,
       p: [
         { o: `Upon the eighth night I was more than usually {cautious|조심스러운} in opening the door. … I had my head in, and was about to open the lantern, when my {thumb|엄지손가락} {slipped|slip|미끄러지다} upon the tin {fastening|잠금쇠}, and the old man {sprang up|spring up|벌떡 일어나다} in bed, crying out—“Who’s there?”`,
-          e: `On the eighth night I opened the door even more carefully than before. My head was inside, and I was going to open the lantern. Then my thumb slipped on the metal lock. The old man sat up in bed and cried, “Who’s there?”` },
+          e: `On the eighth night I opened the door even more carefully than before. My head was inside, and I was going to open the lantern. Then my thumb slipped on the metal lock. The old man sat up in bed and cried, “Who’s there?”`,
+          k: `여덟째 밤에 나는 여느 때보다 더 조심스럽게 문을 열었다. … 머리를 들이밀고 등불을 막 열려는데 엄지손가락이 양철 잠금쇠에서 미끄러졌다. 노인이 침대에서 벌떡 일어나 소리쳤다. “거기 누구요?”` },
         { o: `I kept quite {still|움직이지 않는} and said nothing. For a whole hour I did not move a {muscle|근육 (not move a muscle: 꼼짝도 하지 않다)}, and in the meantime I did not hear him lie down. … When I had waited a long time, very patiently, without hearing him lie down, I {resolved|resolve|마음먹다} to open a little—a very, very little {crevice|좁은 틈} in the lantern. So I opened it—you cannot imagine how {stealthily|살그머니}, stealthily—until, at length a simple {dim|희미한} ray, like the {thread|실} of the spider, shot from out the crevice and fell full upon the vulture eye.`,
-          e: `I stayed still and said nothing. For a whole hour I did not move, and I did not hear him lie down. After a long wait, I decided to open the lantern a tiny bit. I opened it very quietly, until one weak line of light came out and fell right on the eye.` },
+          e: `I stayed still and said nothing. For a whole hour I did not move, and I did not hear him lie down. After a long wait, I decided to open the lantern a tiny bit. I opened it very quietly, until one weak line of light came out and fell right on the eye.`,
+          k: `나는 꼼짝도 하지 않고 아무 말도 하지 않았다. 꼬박 한 시간 동안 근육 하나 움직이지 않았는데, 그동안 노인이 다시 눕는 소리는 들리지 않았다. … 오래 참고 기다려도 눕는 소리가 들리지 않자, 나는 등불을 아주 조금, 아주아주 조금만 열기로 마음먹었다. 그래서 등불을 열었다. 얼마나 살그머니 열었는지 상상도 못 할 것이다. 마침내 거미줄 같은 희미한 빛 한 줄기가 틈에서 새어 나와 그 독수리 눈을 바로 비췄다.` },
         { o: `It was open—wide, wide open—and I grew {furious|몹시 화난}`,
-          e: `The eye was open, wide open, and I became very angry` },
+          e: `The eye was open, wide open, and I became very angry`,
+          k: `눈은 떠 있었다. 크게, 아주 크게 떠 있었다. 나는 몹시 화가 났다` },
       ],
     },
     m4: {
@@ -520,9 +569,11 @@ const STORY = {
       torn: true,
       p: [
         { o: `there came to my ears a low, {dull|둔탁한, 또렷하지 않은}, quick sound, such as a {watch|회중시계} makes when {enveloped|envelop|감싸다} in cotton.`,
-          e: `I heard a low, soft, fast sound, like a watch wrapped in cotton.` },
+          e: `I heard a low, soft, fast sound, like a watch wrapped in cotton.`,
+          k: `낮고 둔탁하고 빠른 소리가 내 귀에 들려왔다. 솜에 싸인 회중시계가 내는 것 같은 소리였다.` },
         { o: `I then took up three {planks|plank|널빤지} from the {flooring|마룻바닥} of the chamber, and {deposited|deposit|내려놓다} all between the {scantlings|scantling|마루를 받치는 각목}. I then {replaced|replace|제자리에 돌려놓다} the boards so cleverly, so {cunningly|교묘하게}, that no human eye—not even his—could have {detected|detect|알아채다} any thing wrong.`,
-          e: `Then I took up three boards from the floor of the room and put everything in the space below. I put the boards back so cleverly that no human eye, not even his, could see anything wrong.` },
+          e: `Then I took up three boards from the floor of the room and put everything in the space below. I put the boards back so cleverly that no human eye, not even his, could see anything wrong.`,
+          k: `그다음에 나는 방의 마룻바닥에서 널빤지 세 장을 뜯어내고, 마루를 받치는 각목 사이에 모두 넣었다. 그러고는 널빤지를 아주 솜씨 좋게, 아주 교묘하게 제자리에 돌려놓았다. 어떤 사람의 눈으로도, 그 노인의 눈으로도 이상한 데를 알아채지 못했을 것이다.` },
       ],
     },
     confess: {
@@ -530,6 +581,7 @@ const STORY = {
       p: [{
         o: `“{Villains|villain|악당}!” I shrieked, “{dissemble|시치미를 떼다} no more! I {admit|인정하다} the {deed|저지른 짓}!—{tear up|뜯어내다} the planks! here, here!—It is the beating of his {hideous|끔찍한} heart!”`,
         e: `“You monsters!” I screamed. “Stop pretending! I did it! Pull up the boards! Here, here! It is the beating of his terrible heart!”`,
+        k: `“이 악당들!” 나는 비명을 질렀다. “시치미는 그만 떼시오! 내가 한 짓이오! 널빤지를 뜯어내시오! 여기, 여기요! 그 끔찍한 심장이 뛰는 소리란 말이오!”`,
       }],
     },
     unheard: {
@@ -537,6 +589,7 @@ const STORY = {
       p: [{
         o: `I {gasped|gasp|숨을 헐떡이다} for breath—and yet the officers heard it not.`,
         e: `I could hardly breathe, but the officers did not hear the sound.`,
+        k: `나는 숨이 막혀 헐떡였다. 그런데도 경관들은 그 소리를 듣지 못했다.`,
       }],
     },
     opening: {
@@ -544,6 +597,7 @@ const STORY = {
       p: [{
         o: `TRUE!—nervous—very, very {dreadfully|몹시} nervous I had been and am; but why will you say that I am {mad|제정신이 아닌}? The disease had {sharpened|sharpen|날카롭게 하다} my senses—not destroyed—not dulled them. Above all was the sense of hearing {acute|(감각이) 예민한}. I heard all things in the heaven and in the earth.`,
         e: `It is true. I was very, very nervous, and I still am. But why do you say that I am mad? The illness made my senses sharper. It did not destroy them. My hearing was the sharpest of all. I heard everything in the sky and on the earth.`,
+        k: `그렇다! 나는 신경이 몹시, 아주 몹시 날카로웠고 지금도 그렇다. 그런데 왜 나를 미쳤다고 하려는가? 그 병은 내 감각을 날카롭게 했다. 감각을 망가뜨리지도, 무디게 하지도 않았다. 무엇보다 귀가 예민해졌다. 나는 하늘과 땅의 모든 소리를 들었다.`,
       }],
     },
   },
@@ -555,12 +609,13 @@ const STORY = {
     body: '가로등을 살피던 이웃이 숨을 몰아쉬며 들어옵니다. 야간 근무 중이던 여러분이 신고를 받습니다.',
     who: '가로등지기',
     say: `I was checking the street lamps when I heard it. A {shriek|날카로운 비명}, from the old house on the corner. It was an old man’s voice. I heard it once, and only once. I know him. He cannot walk ten steps without his stick.`,
-    note: '밑줄이 있는 낱말을 누르면 뜻이 나오고, 누른 낱말은 조사 수첩에 모입니다. 스피커 단추를 누르면 영어를 읽어 줍니다.',
+    sayK: `가로등을 살피다가 그 소리를 들었습니다. 모퉁이에 있는 낡은 집에서 난 비명이었습니다. 노인의 목소리였습니다. 딱 한 번만 들었습니다. 저는 그 노인을 압니다. 지팡이가 없으면 열 걸음도 걷지 못합니다.`,
+    note: '밑줄이 있는 낱말을 누르면 뜻이 나오고, 누른 낱말은 조사 수첩에 모입니다. 스피커 단추를 누르면 영어를 읽어 줍니다. 영어가 어려우면 글 위의 ‘쉬운 영어’나 ‘우리말 뜻’, 글 아래의 ‘우리말로 보기’를 누르세요.',
     q: '여러분이 이 집으로 가는 이유는 무엇입니까?',
     a: [
-      ['A neighbour heard a scream in the night.', true],
-      ['An old man said that his gold was stolen.', false],
-      ['Someone saw a fire in the house.', false],
+      ['A neighbour heard a scream in the night.', true, '한 이웃이 밤중에 비명을 들었다.'],
+      ['An old man said that his gold was stolen.', false, '한 노인이 금화를 도둑맞았다고 말했다.'],
+      ['Someone saw a fire in the house.', false, '누군가 그 집에 불이 난 것을 보았다.'],
     ],
   },
   p2: {
@@ -574,47 +629,59 @@ const STORY = {
     body: '노인과 한집에 사는 젊은 남자가 웃으며 여러분을 맞이합니다. 남자가 하는 말을 잘 기억해 두세요.',
     who: '젊은 남자',
     say: `The shriek was my own, in a dream. The old man is {absent|자리에 없는} {in the country|시골에}. Search, officers. Search well.`,
+    sayK: `그 비명은 제가 꿈을 꾸다가 지른 소리입니다. 노인은 시골에 가서 집에 없습니다. 찾아보십시오, 경관님들. 샅샅이 찾아보십시오.`,
   },
 
   c1: {
-    body: '현관에 물건 일곱 개가 있습니다. 하나씩 눌러 영어 설명을 읽고, “The old man is absent in the country.”라는 말과 맞지 않는 물건 세 개를 표시하세요.',
+    body: '젊은 남자는 “The old man is absent in the country.”(노인은 시골에 가서 집에 없습니다)라고 말했습니다. 그 말이 사실인지 현관의 물건 일곱 개로 알아보세요. 물건을 하나씩 눌러 영어 설명을 읽고, 노인이 떠났다는 말과 맞지 않는 물건 세 개를 찾아 표시하세요.',
     who: '젊은 남자',
     say: `This way, officers. As you can see, nothing is wrong here.`,
+    sayK: `이쪽입니다, 경관님들. 보시다시피 이 집에는 아무 이상이 없습니다.`,
     items: [
       { id: 'coat', en: 'The winter coat', ko: '외투', bad: true, x: 130, y: 330,
         t: `The old man’s winter coat hangs on the {peg|옷걸이 못}. His reading glasses are still in the pocket.`,
+        tK: `노인의 겨울 외투가 옷걸이 못에 걸려 있다. 돋보기안경이 아직 주머니에 들어 있다.`,
         fb: '외투와 안경을 두고 시골로 떠났다는 말은 이상합니다.' },
       { id: 'stick', en: 'The walking stick', ko: '지팡이', bad: true, x: 262, y: 430,
         t: `The old man’s walking stick. The handle is {worn|닳은}. Do you remember what the neighbour said about it?`,
+        tK: `노인의 지팡이다. 손잡이가 닳았다. 이웃이 이 지팡이에 대해 한 말을 기억하는가?`,
         fb: '열 걸음도 혼자 걷지 못하는 사람이 지팡이를 두고 떠났습니다.' },
       { id: 'clock', en: 'The tall clock', ko: '괘종시계', x: 385, y: 350,
         t: `A tall clock. It says five past four, and it is never late.`,
+        tK: `키 큰 괘종시계다. 4시 5분을 가리키고 있고, 늦게 가는 법이 없다.`,
         fb: '시계는 잘 가고 있을 뿐, 노인이 어디 있는지는 알려 주지 않습니다.' },
       { id: 'mirror', en: 'The mirror', ko: '거울', x: 560, y: 366,
         t: `A mirror. You can see the young man behind you. He is smiling, but nobody has said anything funny.`,
+        tK: `거울이다. 여러분 뒤에 있는 젊은 남자가 보인다. 남자는 웃고 있지만, 우스운 말을 한 사람은 아무도 없다.`,
         fb: '웃는 얼굴이 이상하지만, 노인이 집을 떠났는지와는 상관이 없습니다.' },
       { id: 'trunk', en: 'The travelling trunk', ko: '여행 가방', bad: true, x: 575, y: 570,
         t: `A large travelling {trunk|큰 여행 가방}. The dust on the {lid|뚜껑} is thick. Nobody has opened it for months.`,
+        tK: `커다란 여행 가방이다. 뚜껑에 먼지가 두껍게 쌓여 있다. 몇 달 동안 아무도 열지 않았다.`,
         fb: '여행을 떠났다는 사람의 가방에 몇 달 치 먼지가 쌓여 있습니다.' },
       { id: 'umbrella', en: 'The umbrella', ko: '우산', x: 790, y: 540,
         t: `A wet umbrella. One of your own officers put it here a minute ago.`,
+        tK: `젖은 우산이다. 여러분의 동료 경관이 조금 전에 여기에 두었다.`,
         fb: '방금 여러분의 동료가 세워 둔 우산입니다.' },
       { id: 'boots', en: 'The boots', ko: '장화', x: 876, y: 584,
         t: `A pair of clean boots. They are far too big for the old man. They belong to the young man.`,
+        tK: `깨끗한 장화 한 켤레다. 노인이 신기에는 너무 크다. 젊은 남자의 장화다.`,
         fb: '젊은 남자의 장화입니다. 노인이 떠났는지와는 상관이 없습니다.' },
     ],
-    won: '여행 가방을 밀자 뒤에서 종이 한 장이 떨어집니다. 누군가의 수기입니다. 아래쪽은 찢겨 나갔고, 뒷면에는 수수께끼가 적혀 있습니다.',
+    won: '여행 가방을 밀자 뒤에서 종이 한 장이 떨어집니다. 누군가의 일기입니다. 아래쪽은 찢겨 나갔고, 뒷면에는 수수께끼가 적혀 있습니다.',
     hints: [
       'He is “absent” means he is not at home. What does an old man need for a journey?',
       '먼 길을 떠나는 노인이 꼭 챙겨 갈 물건을 생각해 보세요.',
     ],
+    hintK: '“absent”는 집에 없다는 뜻이다. 노인이 먼 길을 떠날 때 무엇이 필요할까?',
   },
 
   c2: {
     body: '젊은 남자가 노인의 금화 상자를 열어 보입니다. 없어진 금화는 없습니다. 벽에는 한쪽 눈을 천으로 가린 초상화가 걸려 있습니다.',
     who: '젊은 남자',
     say: `His gold is all here, officers. Count it, if you wish.`,
-    task1: '수기를 쓴 사람이 노인을 해칠 만한 이유를 네 가지 적어 보았습니다. 이유를 하나 고르고, 그 이유를 부정하는 문장을 수기에서 고르세요.',
+    sayK: `노인의 금화는 모두 여기 있습니다, 경관님들. 원하시면 세어 보십시오.`,
+    task1: '현관의 여행 가방 뒤에서 나온 일기를 읽어 보세요. 일기를 쓴 사람이 노인을 해치려고 한 이유를 네 가지 짐작해 보았는데, 모두 사실이 아닙니다. 이유와 반대되는 문장을 일기에서 찾아 이유를 하나씩 지우세요.',
+    example: '예: 이유가 ‘배가 고팠다’라면 반대되는 문장은 “I was not hungry.”(나는 배고프지 않았다)입니다.',
     motives: [
       { id: 'money', en: 'He wanted the old man’s money.', ko: '돈이 탐났다', tag: '돈',
         ok: '금화가 하나도 없어지지 않은 것과도 맞습니다. 돈은 지웁니다.' },
@@ -625,137 +692,158 @@ const STORY = {
       { id: 'hate', en: 'He hated the old man.', ko: '노인을 미워했다', tag: '미움',
         ok: '글쓴이는 노인을 사랑했고 격한 감정도 없었다고 적었습니다. 미움은 지웁니다.' },
     ],
-    miss: '이 문장은 고른 이유와 상관이 없습니다. 이유와 뜻이 정반대인 문장을 찾으세요.',
+    miss: '이 문장은 고른 이유와 반대되는 말이 아닙니다.',
     looks: {
-      portrait: { en: 'The portrait', ko: '초상화', t: `A portrait of the old man. Someone has hidden one of his eyes behind a {cloth|천}.`,
-        t2: `The cloth has fallen. The hidden eye is pale blue, with a {film|얇은 막} over it.` },
-      gold: { en: 'The box of gold', ko: '금화 상자', t: `A box full of gold coins. Not one coin is {missing|없어진}.` },
-      cabinet: { en: 'The cabinet', ko: '장식장', t: `A tall {cabinet|장식장}. Its lock is waiting for a word of three letters.`,
-        t2: `The cabinet is open. A note was lying on the top shelf.` },
+      portrait: { en: 'The portrait', ko: '초상화', t: `A portrait of the old man. Someone has hidden one of his eyes behind a {cloth|천}.`, tK: `노인의 초상화다. 누군가 한쪽 눈을 천으로 가려 놓았다.`,
+        t2: `The cloth has fallen. The hidden eye is pale blue, with a {film|얇은 막} over it.`, t2K: `천이 흘러내렸다. 가려져 있던 눈은 옅은 푸른색이고, 얇은 막이 덮여 있다.` },
+      gold: { en: 'The box of gold', ko: '금화 상자', t: `A box full of gold coins. Not one coin is {missing|없어진}.`, tK: `금화가 가득 든 상자다. 없어진 금화는 하나도 없다.` },
+      cabinet: { en: 'The cabinet', ko: '장식장', t: `A tall {cabinet|장식장}. Its lock is waiting for a word of three letters.`, tK: `키 큰 장식장이다. 자물쇠에는 세 글자 낱말을 넣어야 한다.`,
+        t2: `The cabinet is open. A note was lying on the top shelf.`, t2K: `장식장이 열려 있다. 맨 위 선반에 쪽지가 놓여 있었다.` },
     },
-    task2: '네 가지 이유가 모두 지워졌습니다. 수기를 쓴 사람을 괴롭힌 것은 따로 있습니다. 세 글자 영어 낱말로 장식장의 자물쇠를 여세요.',
+    task2: '네 가지 이유가 모두 지워졌습니다. 일기를 쓴 사람을 정말로 괴롭힌 것은 따로 있습니다. 일기를 다시 읽고, 그것을 세 글자 영어 낱말로 쓰면 장식장의 자물쇠가 열립니다.',
     word: 'EYE',
     won: '초상화를 덮은 천이 흘러내리고, 푸르스름한 막이 낀 눈이 드러납니다. 장식장 안에는 수수께끼가 적힌 쪽지가 있습니다.',
     hints: [
       'Look for the words “never” and “no”. Each one rules out one reason.',
       '돈은 gold, 해를 입히다는 wrong, 모욕은 insult가 든 문장에 나옵니다. 미움의 반대말도 찾아보세요.',
     ],
+    hintK: '“never”와 “no”라는 낱말을 찾아보자. 그 낱말이 든 문장마다 이유가 하나씩 지워진다.',
     hints2: [
       'It is part of his face, and it is pale blue.',
       '“I think it was his” 바로 뒤에 나오는 낱말입니다.',
     ],
+    hint2K: '노인의 얼굴에 있는 것이고, 옅은 푸른색이다.',
   },
 
   c3: {
-    body: '노인의 방 앞입니다. 벽에 걸린 등불은 덮개를 닫으면 빛이 새지 않습니다. 손을 대 보니 아직 따뜻합니다. 등불 뒤에서 수기 한 장이 더 나왔습니다.',
+    body: '노인의 방 앞입니다. 벽에 걸린 등불은 덮개를 닫으면 빛이 새지 않습니다. 손을 대 보니 아직 따뜻합니다. 등불 뒤에서 일기 한 장이 더 나왔습니다.',
     who: '젊은 남자',
     say: `That old lantern? I never go near his room at night.`,
+    sayK: `저 낡은 등불 말입니까? 저는 밤에 노인의 방 근처에도 가지 않습니다.`,
     looks: {
-      lantern: { en: 'The lantern', ko: '등불', t: `A dark lantern. The metal is still warm. Somebody used it a short time ago.` },
+      lantern: { en: 'The lantern', ko: '등불', t: `A dark lantern. The metal is still warm. Somebody used it a short time ago.`, tK: `덮개를 닫을 수 있는 등불이다. 쇠가 아직 따뜻하다. 누군가 조금 전에 썼다.` },
     },
-    task: '문에 숫자 자물쇠가 달려 있습니다. 다이얼에 새겨진 영어를 읽고, 수기에서 알맞은 숫자를 찾아 맞추세요.',
+    task: '문에 숫자 자물쇠가 달려 있습니다. 다이얼 세 개에 무엇의 수인지 영어로 새겨져 있습니다. 일기 둘째 장에서 그 수를 찾아 −와 +로 맞춘 다음 ‘문 열어 보기’를 누르세요.',
     dials: [
-      { en: 'The hour when he came', n: 12 },
-      { en: 'The nights he found the eye closed', n: 7 },
-      { en: 'The rays of light he let fall', n: 1 },
+      { en: 'The hour when he came', enK: '그가 찾아온 시각', n: 12 },
+      { en: 'The nights he found the eye closed', enK: '눈이 감겨 있던 밤의 수', n: 7 },
+      { en: 'The rays of light he let fall', enK: '그가 비춘 빛줄기의 수', n: 1 },
     ],
     won: '자물쇠가 풀리고 문이 조금 열립니다. 문 안쪽에 걸린 사슬에 수수께끼 쪽지가 매달려 있습니다.',
     hints: [
       'What time is midnight? Then count the nights, and count the rays.',
       '첫째는 자정의 시각, 둘째는 seven long nights, 셋째는 a single thin ray에서 찾으세요.',
     ],
+    hintK: '자정은 몇 시일까? 그다음에 밤의 수를 세고, 빛줄기의 수를 세어 보자.',
   },
 
   c4: {
-    body: '덧창이 모두 닫혀 있어 아무것도 보이지 않습니다. 등불을 움직여 찢어진 수기 조각 여섯 개를 찾으세요.',
+    body: '덧창이 모두 닫혀 있어 아무것도 보이지 않습니다. 등불을 움직여 찢어진 일기 조각 여섯 개를 찾으세요.',
+    task0: '장소를 누르면 등불이 그곳으로 갑니다. 종이 조각이 보이면 같은 단추를 한 번 더 눌러 주우세요. 그림 위에서 손가락이나 마우스로 등불을 움직여도 됩니다.',
     scraps: [
-      { o: `my thumb slipped upon the tin fastening`, e: 'His thumb slipped on the lantern’s metal lock.', at: 'Under the chair', x: 230, y: 640 },
-      { o: `the old man sprang up in bed, crying out—“Who’s there?”`, e: 'The old man sat up and cried, “Who’s there?”', at: 'On the bed', x: 742, y: 372 },
-      { o: `For a whole hour I did not move a muscle`, e: 'He stood still for an hour.', at: 'By the wardrobe', x: 118, y: 418 },
-      { o: `I resolved to open a little—a very, very little crevice in the lantern`, e: 'He decided to open the lantern a tiny bit.', at: 'In the corner', x: 905, y: 690 },
-      { o: `a simple dim ray, like the thread of the spider, shot from out the crevice`, e: 'One thin line of light came out.', at: 'At the window', x: 330, y: 210 },
-      { o: `It was open—wide, wide open`, e: 'The eye was open.', at: 'On the rug', x: 560, y: 705 },
+      { o: `my thumb slipped upon the tin fastening`, e: 'His thumb slipped on the lantern’s metal lock.', k: '엄지손가락이 양철 잠금쇠에서 미끄러졌다', at: 'Under the chair', atK: '의자 아래', x: 230, y: 640 },
+      { o: `the old man sprang up in bed, crying out—“Who’s there?”`, e: 'The old man sat up and cried, “Who’s there?”', k: '노인이 침대에서 벌떡 일어나 “거기 누구요?” 하고 소리쳤다', at: 'On the bed', atK: '침대 위', x: 742, y: 372 },
+      { o: `For a whole hour I did not move a muscle`, e: 'He stood still for an hour.', k: '꼬박 한 시간 동안 나는 근육 하나 움직이지 않았다', at: 'By the wardrobe', atK: '옷장 옆', x: 118, y: 418 },
+      { o: `I resolved to open a little—a very, very little crevice in the lantern`, e: 'He decided to open the lantern a tiny bit.', k: '나는 등불을 아주 조금, 아주아주 조금만 열기로 마음먹었다', at: 'In the corner', atK: '구석', x: 905, y: 690 },
+      { o: `a simple dim ray, like the thread of the spider, shot from out the crevice`, e: 'One thin line of light came out.', k: '거미줄 같은 희미한 빛 한 줄기가 틈에서 새어 나왔다', at: 'At the window', atK: '창가', x: 330, y: 210 },
+      { o: `It was open—wide, wide open`, e: 'The eye was open.', k: '눈이 떠 있었다. 크게, 아주 크게 떠 있었다', at: 'On the rug', atK: '깔개 위', x: 560, y: 705 },
     ],
     shuffle: [3, 1, 5, 0, 4, 2],
     task2: '조각을 모두 찾았습니다. 일이 일어난 순서대로 조각을 누르세요. 놓은 조각을 다시 누르면 빠집니다.',
     ask: 'The ink on this page is still wet. What does that tell you?',
-    askKo: '종이를 만지자 손가락에 잉크가 묻습니다.',
+    askKo: '종이를 만지자 손가락에 잉크가 묻습니다. 잉크가 아직 젖어 있다는 것으로 무엇을 알 수 있는지 고르세요.',
     a: [
-      ['He wrote it many years ago.', false],
-      ['He wrote it tonight.', true],
-      ['He wrote it with the old man’s pen.', false],
+      ['He wrote it many years ago.', false, '그는 이 글을 여러 해 전에 썼다.'],
+      ['He wrote it tonight.', true, '그는 이 글을 오늘 밤에 썼다.'],
+      ['He wrote it with the old man’s pen.', false, '그는 노인의 펜으로 이 글을 썼다.'],
     ],
     won: '여덟째 밤은 오늘 밤입니다. 침대는 비어 있고, 베개 밑에서 수수께끼 쪽지가 나옵니다.',
     hints: [
       'A small noise comes first. Then someone wakes up. Then someone waits.',
       '노인이 소리친 뒤에 한 시간을 기다렸고, 기다린 뒤에 등불을 열었습니다. 마지막 조각의 It은 노인의 눈입니다.',
     ],
+    hintK: '먼저 작은 소리가 난다. 그다음에 누군가 잠에서 깬다. 그다음에 누군가 기다린다.',
   },
 
   c5: {
     body: '젊은 남자가 의자를 가져와 앉으라고 합니다. 자기 의자는 방 한가운데에 놓았습니다. 어디선가 작은 소리가 들려옵니다.',
     who: '젊은 남자',
     say: `A sound? I hear nothing, officers. Please, sit down. You must be tired.`,
-    task1: '젖은 종이의 뒷면에도 글이 있습니다. 소리를 설명한 낱말 세 개를 찾고, 그 소리를 그린 그림을 고르세요. 물결이 촘촘하면 높은 소리, 끝이 뾰족하면 날카로운 소리, 간격이 좁으면 빠른 소리입니다. 그림을 누르면 소리도 들립니다.',
+    sayK: `소리요? 저는 아무 소리도 들리지 않습니다, 경관님들. 앉으십시오. 피곤하시겠습니다.`,
+    task1: '셋째 장의 뒷면에는 일기를 쓴 사람이 들은 소리가 적혀 있습니다. 그 소리를 설명한 영어 낱말 세 개를 찾고, 세 낱말에 모두 맞는 그림을 누른 다음 ‘이 소리로 정하기’를 누르세요. 물결이 촘촘하면 높은 소리, 끝이 뾰족하면 날카로운 소리, 간격이 좁으면 빠른 소리입니다. 그림을 누르면 소리도 들립니다.',
     waves: [
       { hi: 1, sharp: 1, quick: 1, fb: '빠르지만 높고 날카로운 소리입니다. low와 dull에 맞지 않습니다.' },
       { hi: 0, sharp: 0, quick: 0, fb: '낮고 둔탁하지만 느린 소리입니다. quick에 맞지 않습니다.' },
       { hi: 0, sharp: 1, quick: 1, fb: '낮고 빠르지만 날카로운 소리입니다. dull에 맞지 않습니다.' },
-      { hi: 0, sharp: 0, quick: 1, ok: true, fb: '낮고 둔탁하고 빠른 소리입니다. 수기의 설명과 같습니다.' },
+      { hi: 0, sharp: 0, quick: 1, ok: true, fb: '낮고 둔탁하고 빠른 소리입니다. 일기의 설명과 같습니다.' },
     ],
-    task2: '널빤지를 눌러 소리의 세기를 확인하고, 수기에 적힌 장수만큼 분필로 표시하세요.',
+    task2: '널빤지를 눌러 소리의 세기를 확인하세요. 소리가 크게 나는 널빤지를 일기에 적힌 수만큼 분필로 표시하세요.',
     planks: [6, 7, 8],
     won: '소리는 젊은 남자의 의자 바로 아래에서 가장 크게 납니다. 남자는 의자에서 일어나지 않습니다.',
     hints: [
       '“Low” is the opposite of high. “Dull” has no sharp edge. “Quick” leaves little space between the beats.',
       '물결의 폭이 넓고, 끝이 둥글고, 간격이 좁은 그림입니다.',
     ],
+    hintK: '“low”는 높은 것의 반대이다. “dull”은 날카로운 데가 없다. “quick”은 박자 사이의 간격이 좁다.',
     hints2: [
       'How many planks did he take up? They lie side by side.',
       '널빤지 세 장이 나란히 붙어 있습니다. 젊은 남자의 의자 아래에 귀를 기울여 보세요.',
     ],
+    hint2K: '그가 뜯어낸 널빤지는 몇 장일까? 널빤지들은 나란히 놓여 있다.',
   },
 
   /* 증거. no는 심문에서 이 증거가 반박하는 말의 번호입니다. */
   evidence: [
-    { id: 'e0', en: 'An old man’s shriek', ko: '이웃의 신고', t: '가로등지기가 한밤에 노인의 비명을 한 번 들었습니다. 노인을 두고 “He cannot walk ten steps without his stick.”이라고도 했습니다.' },
+    { id: 'e0', en: 'An old man’s shriek', ko: '이웃의 신고', t: '가로등지기가 한밤에 노인의 비명을 한 번 들었습니다. 노인을 두고 “He cannot walk ten steps without his stick.”(지팡이가 없으면 열 걸음도 걷지 못합니다)이라고도 했습니다.' },
     { id: 'e1', en: 'Coat, stick and trunk', ko: '집에 남은 물건', t: '외투와 안경, 지팡이, 먼지 쌓인 여행 가방이 집에 그대로 있습니다.' },
-    { id: 'e2', en: 'The pale blue eye', ko: '초상화의 눈', t: '수기를 쓴 사람은 노인의 푸른 눈을 두려워했습니다.' },
-    { id: 'e3', en: 'The warm lantern', ko: '따뜻한 등불', t: '오늘 밤에도 누군가 노인의 방 앞에서 등불을 썼습니다. 수기에는 일곱 밤 동안 자정마다 왔다고 적혀 있습니다.' },
-    { id: 'e4', en: 'The page with wet ink', ko: '마르지 않은 수기', t: '여덟째 밤인 오늘, 노인은 자기 침대에서 “Who’s there?” 하고 소리쳤습니다.' },
+    { id: 'e2', en: 'The pale blue eye', ko: '초상화의 눈', t: '일기를 쓴 사람은 노인의 푸른 눈을 두려워했습니다.' },
+    { id: 'e3', en: 'The warm lantern', ko: '따뜻한 등불', t: '오늘 밤에도 누군가 노인의 방 앞에서 등불을 썼습니다. 일기에는 일곱 밤 동안 자정마다 왔다고 적혀 있습니다.' },
+    { id: 'e4', en: 'The page with wet ink', ko: '마르지 않은 일기', t: '여덟째 밤인 오늘, 노인은 자기 침대에서 “Who’s there?” 하고 소리쳤습니다. 누가 있는지 묻는 말입니다.' },
     { id: 'e5', en: 'The three planks', ko: '널빤지 세 장', t: '젊은 남자의 의자 아래에 있는 널빤지 세 장에서 소리가 가장 크게 납니다.' },
   ],
 
   end: {
-    body: '젊은 남자가 지금까지 한 말을 다시 합니다. 말마다 거짓을 드러내는 증거를 골라 내미세요.',
+    body: '젊은 남자가 지금까지 한 말 다섯 가지를 하나씩 다시 합니다. 모두 거짓말입니다. 지금까지 모은 증거로 거짓말을 하나씩 밝히세요.',
+    task: '남자의 말이 거짓이라는 것을 보여 주는 증거를 하나 누르세요. 누르면 곧바로 답으로 들어갑니다.',
     start: `I smiled,—for what had I to {fear|두려워하다}?`,
+    startK: `나는 미소를 지었다. 내가 두려워할 것이 무엇이란 말인가?`,
     lies: [
-      { t: 'The shriek was my own, in a dream.', ok: ['e0'], soft: { e4: '수기에도 노인의 목소리가 나옵니다. 비명을 직접 들은 사람의 말이 더 곧바로 반박합니다.' },
+      { t: 'The shriek was my own, in a dream.', tK: '그 비명은 제가 꿈을 꾸다가 지른 소리입니다.', ok: ['e0'], soft: { e4: '일기에도 노인의 목소리가 나옵니다. 비명을 직접 들은 사람의 말이 더 곧바로 반박합니다.' },
         back: 'An old man’s voice? Then the lamplighter was wrong. It was dark. It was cold.',
-        o: `But, {ere long|머지않아}, I felt myself getting pale and wished them gone.` },
-      { t: 'The old man is absent in the country.', ok: ['e1', 'e4'], soft: { e0: '노인의 목소리였으니 의심할 만합니다. 그런데 남자는 그 비명이 자기 것이라고 말합니다. 노인이 떠나지 않았다는 것을 직접 보여 주는 증거를 고르세요.' },
+        backK: '노인의 목소리요? 그렇다면 가로등지기가 잘못 들은 것입니다. 어두웠습니다. 추웠습니다.',
+        o: `But, {ere long|머지않아}, I felt myself getting pale and wished them gone.`,
+        k: `그러나 머지않아 나는 얼굴이 창백해지는 것을 느꼈고, 그들이 가 버리기를 바랐다.` },
+      { t: 'The old man is absent in the country.', tK: '노인은 시골에 가서 집에 없습니다.', ok: ['e1', 'e4'], soft: { e0: '노인의 목소리였으니 의심할 만합니다. 그런데 남자는 그 비명이 자기 것이라고 말합니다. 노인이 떠나지 않았다는 것을 직접 보여 주는 증거를 고르세요.' },
         back: 'His coat? His stick? He left in a hurry. He forgot them.',
-        o: `My head {ached|ache|아프다}, and I {fancied|fancy|~라고 느끼다} a ringing in my ears` },
-      { t: 'I never go near his room at night.', ok: ['e3', 'e4'],
+        backK: '외투요? 지팡이요? 급히 떠났습니다. 잊고 간 것입니다.',
+        o: `My head {ached|ache|아프다}, and I {fancied|fancy|~라고 느끼다} a ringing in my ears`,
+        k: `머리가 아팠고, 귀에서 무언가 울리는 것 같았다` },
+      { t: 'I never go near his room at night.', tK: '저는 밤에 노인의 방 근처에도 가지 않습니다.', ok: ['e3', 'e4'],
         back: 'I was cleaning the lantern. Yes. That is why it is warm.',
-        o: `No doubt I now grew very pale;—but I talked more {fluently|막힘없이}, and with a {heightened|높아진} voice.` },
-      { t: 'I had no reason to hurt him. I loved him.', ok: ['e2'],
+        backK: '등불을 닦고 있었습니다. 그렇습니다. 그래서 따뜻한 것입니다.',
+        o: `No doubt I now grew very pale;—but I talked more {fluently|막힘없이}, and with a {heightened|높아진} voice.`,
+        k: `틀림없이 이제 내 얼굴은 몹시 창백해졌을 것이다. 그래도 나는 더 막힘없이, 더 높은 목소리로 말했다.` },
+      { t: 'I had no reason to hurt him. I loved him.', tK: '저는 노인을 해칠 이유가 없었습니다. 노인을 사랑했습니다.', ok: ['e2'],
         back: 'The eye? Who told you about the eye?',
-        o: `It was a low, dull, quick sound—much such a sound as a watch makes when enveloped in cotton.` },
-      { t: 'There is nothing under this floor.', ok: ['e5'],
+        backK: '눈이요? 누가 그 눈 이야기를 했습니까?',
+        o: `It was a low, dull, quick sound—much such a sound as a watch makes when enveloped in cotton.`,
+        k: `낮고 둔탁하고 빠른 소리였다. 솜에 싸인 회중시계가 내는 소리와 아주 비슷했다.` },
+      { t: 'There is nothing under this floor.', tK: '이 마룻바닥 아래에는 아무것도 없습니다.', ok: ['e5'],
         back: '',
-        o: `It grew louder—louder—louder!` },
+        o: `It grew louder—louder—louder!`,
+        k: `소리는 점점 커졌다. 더 크게, 더 크게, 더 크게!` },
     ],
     hints: [
       'Read the lie again. Which card shows the opposite?',
       '남자의 말과 반대되는 사실이 적힌 증거를 고르세요. 증거는 다시 써도 됩니다.',
     ],
+    hintK: '거짓말을 다시 읽어 보자. 그 말과 반대되는 것을 보여 주는 증거는 무엇일까?',
   },
 
   epi: {
     title: '고자질하는 심장',
     en: 'The Tell-Tale Heart, 1843',
-    a: '여러분이 읽은 수기는 에드거 앨런 포의 단편 “The Tell-Tale Heart”에서 가져온 문장입니다. tell-tale은 숨긴 일을 일러바친다는 뜻입니다.',
+    a: '여러분이 읽은 일기는 에드거 앨런 포의 단편 “The Tell-Tale Heart”에서 가져온 문장입니다. tell-tale은 숨긴 일을 일러바친다는 뜻입니다.',
     b: '젊은 남자는 경관들도 심장 소리를 들으면서 모르는 척한다고 믿었습니다. 그런데 소설에는 이런 문장이 있습니다.',
     c: '소설 속 경관들은 아무 소리도 듣지 못했습니다. 마룻바닥에서 여러분이 들은 소리는 젊은 남자에게만 들린 소리였습니다.',
     d: '소설은 이 남자의 말로 시작합니다. 남자는 자기가 멀쩡하다고 주장합니다.',
@@ -780,24 +868,37 @@ const STORY = {
       `They heard!—they suspected!—they knew!`,
       `I felt that I must scream or die!`,
     ],
+    quotesKo: [
+      '나는 신경이 몹시, 아주 몹시 날카로웠고 지금도 그렇다',
+      '무엇보다 귀가 예민했다.',
+      '내가 밤마다 벽 속에서 똑딱이는 벌레 소리에 귀를 기울였던 것처럼',
+      '나는 숨이 막혀 헐떡였다. 그런데도 경관들은 그 소리를 듣지 못했다.',
+      '그들은 들었다! 의심했다! 알고 있었다!',
+      '소리를 지르지 않으면 죽을 것 같았다!',
+    ],
     q3: '이 남자의 말을 얼마나 믿을 수 있는지 영어로 두 문장 이상 쓰세요.',
     starters: ['We think the sound was ', 'The story says, “', 'This suggests that ', 'We can trust him because ', 'We cannot trust him because '],
+    startersK: ['우리는 그 소리가 …라고 생각한다', '이야기에는 “…”라고 나온다', '이 문장을 보면 …라는 것을 알 수 있다', '우리는 그의 말을 믿을 수 있다. 왜냐하면 …', '우리는 그의 말을 믿을 수 없다. 왜냐하면 …'],
   },
 
-  /* 다음 문을 여는 수수께끼. word는 학교에 숨긴 카드로 진행할 때 쓰는 낱말입니다. */
+  /* 다음 문을 여는 수수께끼. word는 학교에 숨긴 카드로 진행할 때 쓰는 낱말입니다. cardK는 카드에 적힌 뜻풀이의 우리말입니다. */
   riddles: {
     c1: { t: `Thousands of people speak inside me, but nobody makes a sound. They sleep on my {shelves|shelf|선반} until you open them.`,
+      k: `내 안에서 수천 명이 말하지만 아무도 소리를 내지 않는다. 그들은 여러분이 펼칠 때까지 내 선반 위에서 잠을 잔다.`,
       ans: ['library', 'schoollibrary'], show: 'library', ko: '도서관',
-      word: 'LATCH', mixed: 'TCHAL', card: 'a small metal bar that keeps a door closed' },
+      word: 'LATCH', mixed: 'TCHAL', card: 'a small metal bar that keeps a door closed', cardK: '문을 닫아 두는 작은 쇠막대' },
     c2: { t: `I have eighty-eight keys, but I cannot open a single door. Find the room where I stand.`,
+      k: `나에게는 key가 여든여덟 개 있지만 문은 하나도 열지 못한다. 내가 서 있는 방을 찾아라.`,
       ans: ['musicroom', 'music', 'pianoroom', 'musicclassroom'], show: 'music room', ko: '음악실',
-      word: 'HINGE', mixed: 'NGHEI', card: 'a metal part that lets a door swing open and shut' },
+      word: 'HINGE', mixed: 'NGHEI', card: 'a metal part that lets a door swing open and shut', cardK: '문이 여닫히게 해 주는 쇠붙이' },
     c3: { t: `Someone here can listen to your heart and cover your cut knee. Look for the white bed.`,
+      k: `여기에 있는 사람은 여러분의 심장 소리를 듣고 다친 무릎을 감싸 줄 수 있다. 하얀 침대를 찾아라.`,
       ans: ['nursesoffice', 'nurseoffice', 'nursesroom', 'nurseroom', 'schoolnurse', 'schoolnursesoffice', 'healthroom', 'healthoffice', 'infirmary', 'healthcenter', 'medicalroom', 'sickroom', 'firstaidroom', 'nurse'], show: 'nurse’s office', ko: '보건실',
-      word: 'PULSE', mixed: 'LUPES', card: 'the steady beat that you can feel at your wrist' },
+      word: 'PULSE', mixed: 'LUPES', card: 'the steady beat that you can feel at your wrist', cardK: '손목에서 느낄 수 있는 규칙적인 박동' },
     c4: { t: `I go up and I go down all day, but I never move. Hundreds of feet walk on me, and I never {complain|불평하다}.`,
+      k: `나는 하루 종일 위로도 가고 아래로도 가지만 움직이지는 않는다. 수백 개의 발이 나를 밟고 지나가도 나는 불평하지 않는다.`,
       ans: ['stairs', 'stair', 'staircase', 'stairway', 'steps', 'stairwell'], show: 'stairs', ko: '계단',
-      word: 'PLANK', mixed: 'NLKPA', card: 'a long, flat piece of wood in a floor' },
+      word: 'PLANK', mixed: 'NLKPA', card: 'a long, flat piece of wood in a floor', cardK: '마룻바닥에 쓰는 길고 납작한 나무판' },
   },
 
   /* 게임 방법, 푸는 방법, 해설.
@@ -807,9 +908,9 @@ const STORY = {
   guide: {
     goal: '여러분은 한밤중에 신고를 받은 경찰입니다. 집 안 다섯 곳에서 증거를 모은 다음, 젊은 남자가 한 말 다섯 가지가 거짓이라는 것을 증거로 밝히면 사건이 풀립니다. 마지막에는 영어로 짧은 판결문을 씁니다. 시간제한은 없습니다.',
     steps: [
-      ['글 읽기', '밑줄이 있는 낱말을 누르면 뜻이 나옵니다. 영어 옆의 스피커 단추를 누르면 그 영어를 소리로 들을 수 있습니다. 글이 어려우면 ‘쉬운 영어’를 눌러 쉬운 문장으로 읽습니다.'],
+      ['글 읽기', '밑줄이 있는 낱말을 누르면 뜻이 나옵니다. 영어 옆의 스피커 단추를 누르면 그 영어를 소리로 들을 수 있습니다. 글이 어려우면 글 위의 ‘쉬운 영어’를 눌러 쉬운 문장으로 읽거나, ‘우리말 뜻’을 눌러 원문 아래에 나오는 뜻을 함께 읽습니다. 사람이 하는 말, 물건 설명, 보기, 수수께끼, 영어 힌트 아래에는 ‘우리말로 보기’ 단추가 있고, 누르면 뜻이 나옵니다. 모두 여러 번 눌러도 등유는 줄지 않습니다.'],
       ['문제 풀기', '장소마다 글과 그림을 보고 문제를 풉니다. 무엇을 하라는 말인지 모르겠으면 ‘푸는 방법’을 누르세요. 문제를 풀면 증거가 ‘수첩’에 들어갑니다.'],
-      ['다음 장소로 가기', '한 장소의 문제를 모두 풀면 화면 아래쪽에 영어 수수께끼가 나옵니다. 답은 우리 학교에 있는 장소입니다. 그 이름을 영어로 쓰고 ‘문 열기’를 누르면 다음 장소로 갑니다. 지나온 장소는 그림 아래에 있는 장소 이름을 누르면 다시 볼 수 있습니다.'],
+      ['다음 장소로 가기', '한 장소의 문제를 모두 풀면 화면 아래쪽에 영어 수수께끼가 나옵니다. ‘교실’이나 ‘운동장’처럼 우리 학교에 있는 장소의 이름을 맞히는 문제입니다. 그 이름을 영어로 쓰고 ‘문 열기’를 누르면 다음 장소로 갑니다. 지나온 장소는 그림 아래에 있는 장소 이름을 누르면 다시 볼 수 있습니다.'],
       ['종이 카드 찾기', '시작 화면에서 ‘학교 곳곳에서’를 골랐을 때만 합니다. 수수께끼의 답이 되는 장소로 직접 걸어가면, 선생님이 미리 붙여 둔 종이 카드가 있습니다. 카드에 뒤섞여 적힌 글자를 바른 순서로 놓고, 그 낱말을 장소 이름 대신 씁니다. 종이 카드가 없으면 ‘카드 없이 화면에서 풀기’를 누르세요.'],
       ['해설 보기', '문제를 맞힌 뒤에 ‘해설 보기’를 누르면 어떤 답이 왜 맞고 어떤 답이 왜 틀리는지 나옵니다.'],
       ['등유와 힌트', '등불의 기름은 100에서 시작합니다. 틀린 답을 내면 10, 힌트를 보면 5가 줄어듭니다. 다 떨어지면 낱말 문제를 풀어 채웁니다. ‘푸는 방법’과 ‘해설 보기’는 몇 번을 눌러도 줄지 않습니다.'],
@@ -817,24 +918,28 @@ const STORY = {
     how: {
       p1: '신고를 적은 기록과 가로등지기의 말을 읽고, 경찰이 이 집으로 가는 이유를 고르는 문제입니다. 보기 세 개 가운데 기록과 같은 내용을 고르세요. 잘못 골라도 등유는 줄지 않습니다.',
       c1: '젊은 남자는 노인이 시골에 가서 집에 없다고 말했습니다. 이 말이 거짓이라는 것을 보여 주는 물건 세 개를 찾는 문제입니다. 그림 속 물건이나 아래의 영어 이름을 누르면 설명이 나옵니다. 설명이 노인이 떠났다는 말과 맞지 않으면 ‘남자의 말과 맞지 않는 물건으로 표시하기’를 누르세요. 수상해 보여도 노인이 떠났는지와 상관없는 물건은 표시하지 않습니다.',
-      c2: '수기를 쓴 사람이 노인을 해칠 만한 이유 네 가지를 하나씩 지우는 문제입니다. 먼저 이유를 하나 누릅니다. 그다음 수기에서 그 이유가 아니라고 말하는 영어 문장을 누르고 ‘고른 문장으로 이유 지우기’를 누르세요. 예를 들어 이유가 ‘배가 고팠다’라면 ‘배가 고프지 않았다’라고 적힌 문장을 고르면 됩니다.',
-      c2b: '수기를 쓴 사람을 정말로 괴롭힌 것이 무엇인지 찾는 문제입니다. 네 가지 이유를 지운 문장들의 뒤를 이어서 읽어 보세요. 글쓴이가 진짜 이유를 직접 말합니다. 찾은 것을 영어 세 글자로 쓰면 됩니다.',
-      c3: '다이얼 세 개에 알맞은 수를 맞추는 문제입니다. 다이얼마다 무엇의 수인지 영어로 새겨져 있습니다. 첫째는 그가 찾아온 시각, 둘째는 눈이 감겨 있던 밤의 수, 셋째는 그가 비춘 빛줄기의 수입니다. 수기 둘째 장에서 그 수를 찾아 −와 +로 맞추고 ‘문 열어 보기’를 누르세요. 수는 영어 낱말로 적혀 있습니다.',
+      c2: '이유마다 일기에서 반대되는 문장을 하나 찾아 짝을 지으면 이유가 지워집니다. 먼저 이유를 하나 누르고, 일기의 문장을 하나씩 눌러 우리말 뜻을 확인하세요. 문장의 뜻이 고른 이유와 반대이면 ‘이유 지우기’를 누릅니다. 문장을 눌러 보기만 할 때는 등유가 줄지 않습니다. 반대되는 문장이 아닌데 ‘이유 지우기’를 누르면 등유가 10 줄어듭니다. 이유 네 가지를 모두 지우면 장식장의 자물쇠를 여는 문제가 나옵니다.',
+      c2b: '일기를 쓴 사람을 정말로 괴롭힌 것이 무엇인지 찾는 문제입니다. 네 가지 이유를 지운 문장들의 뒤를 이어서 읽어 보세요. 글쓴이가 진짜 이유를 직접 말합니다. 찾은 것을 영어 세 글자로 쓰면 됩니다.',
+      c3: '다이얼 세 개에 알맞은 수를 맞추는 문제입니다. 다이얼마다 무엇의 수인지 영어로 새겨져 있습니다. 첫째는 그가 찾아온 시각, 둘째는 눈이 감겨 있던 밤의 수, 셋째는 그가 비춘 빛줄기의 수입니다. 일기 둘째 장에서 그 수를 찾아 −와 +로 맞추고 ‘문 열어 보기’를 누르세요. 수는 영어 낱말로 적혀 있습니다.',
       c4a: '방이 어두워서 등불이 비추는 곳만 보입니다. 그림 위에서 손가락이나 마우스를 움직여 찢어진 종이를 찾고, 종이가 보이면 누르세요. 그림에서 찾기 어려우면 아래의 영어 단추를 누릅니다. 등불이 그 자리로 가고, 한 번 더 누르면 조각을 줍습니다.',
-      c4: '찢어진 조각 여섯 개를 일이 일어난 순서대로 놓는 문제입니다. 조각을 누르면 위의 빈자리에 차례로 들어가고, 놓은 조각을 다시 누르면 빠집니다. 조각마다 누가 무엇을 했는지 먼저 읽고, 앞의 일이 있어야 일어날 수 있는 일은 뒤에 놓으세요. ‘순서 확인하기’를 누르면 앞에서부터 맞은 조각은 그대로 남습니다.',
+      c4: '찢어진 조각 여섯 개를 일이 일어난 순서대로 놓는 문제입니다. 조각을 누르면 위의 빈자리에 차례로 들어가고, 놓은 조각을 다시 누르면 빠집니다. 조각마다 누가 무엇을 했는지 먼저 읽고, 앞의 일이 있어야 일어날 수 있는 일은 뒤에 놓으세요. 글이 어려우면 조각 위의 ‘쉬운 영어’나 ‘우리말 뜻’을 누르면 됩니다. ‘순서 확인하기’를 누르면 앞에서부터 맞은 조각은 그대로 남습니다.',
       c4b: '영어 질문은 이 종이의 잉크가 아직 젖어 있는데 여기서 무엇을 알 수 있느냐는 뜻입니다. 글을 쓴 때와 글을 쓴 도구 가운데 젖은 잉크만 보고 알 수 있는 것이 무엇인지 생각해 보세요.',
-      c5: '수기에는 들려온 소리가 어떤 소리인지 영어 낱말 세 개로 적혀 있습니다. 셋째 장의 뒷면에서 sound 앞에 있는 낱말을 찾으세요. 낱말마다 높낮이, 날카로운 정도, 빠르기 가운데 하나를 말해 줍니다. 세 가지가 모두 맞는 물결 그림을 고르고 ‘이 소리로 정하기’를 누르면 됩니다.',
-      c5b: '소리가 가장 크게 나는 자리를 찾는 문제입니다. 널빤지를 누르면 소리의 크기가 막대로 나옵니다. 여러 장을 눌러 비교하고, 크게 들리는 널빤지를 ‘분필로 표시하기’로 표시하세요. 몇 장을 표시할지는 수기에 적혀 있습니다. 눌러 보기만 할 때는 등유가 줄지 않습니다.',
-      end: '젊은 남자가 한 말 다섯 가지를 하나씩 반박하는 문제입니다. 남자의 영어 말을 읽고, 그 말이 거짓이라는 것을 보여 주는 증거 카드를 누르세요. 증거마다 무엇을 알아냈는지는 위쪽의 ‘수첩’에서 다시 읽을 수 있습니다.',
-      riddle: '영어 수수께끼가 말하는 장소를 맞히는 문제입니다. 답은 학교에 있는 장소입니다. I와 me 자리에 여러 장소를 넣어 보고, 모든 문장에 맞는 곳을 찾으세요. 이름은 영어로 쓰고, a나 the는 빼도 됩니다. 장소는 알겠는데 영어 이름이 떠오르지 않으면 우리말로 먼저 써 보세요. 맞는 장소이면 알려 줍니다. 영어 이름을 맞게 쓰면 다음 장소로 저절로 갑니다.',
-      card: '수수께끼의 답은 우리 학교에 있는 장소입니다. 어디인지 알겠으면 휴대폰을 들고 그 장소로 걸어가세요. 벽이나 문에 선생님이 미리 붙여 둔 종이 카드가 있습니다. 게임 화면을 눌러서는 카드를 찾을 수 없습니다. 카드에는 글자 순서가 뒤섞인 영어 낱말과 그 뜻이 적혀 있습니다. 뜻을 읽고 글자를 바른 순서로 놓아 낱말을 쓰면 다음 장소로 갑니다. 종이 카드를 붙이지 않았거나 혼자 하고 있으면 ‘카드 없이 화면에서 풀기’를 누르세요. 그러면 장소 이름만 영어로 쓰면 되고, 등유는 줄지 않습니다.',
+      c5: '일기에는 들려온 소리가 어떤 소리인지 영어 낱말 세 개로 적혀 있습니다. 셋째 장의 뒷면에서 sound 앞에 있는 낱말을 찾으세요. 낱말마다 높낮이, 날카로운 정도, 빠르기 가운데 하나를 말해 줍니다. 세 가지가 모두 맞는 물결 그림을 고르고 ‘이 소리로 정하기’를 누르면 됩니다.',
+      c5b: '소리가 가장 크게 나는 자리를 찾는 문제입니다. 널빤지를 누르면 소리의 크기가 막대로 나옵니다. 여러 장을 눌러 비교하고, 크게 들리는 널빤지를 ‘분필로 표시하기’로 표시하세요. 몇 장을 표시할지는 일기에 적혀 있습니다. 눌러 보기만 할 때는 등유가 줄지 않습니다.',
+      end: '젊은 남자가 한 말 다섯 가지를 하나씩 반박하는 문제입니다. 남자가 영어로 하는 말을 읽고, 그 말이 거짓이라는 것을 보여 주는 증거 카드를 누르세요. 말이 어려우면 아래의 ‘우리말로 보기’를 누르면 됩니다. 증거마다 무엇을 알아냈는지는 위쪽의 ‘수첩’에서 다시 읽을 수 있습니다.',
+      rc1: '어떤 장소가 사람처럼 말하면서 자기를 소개하는 글입니다. 글 속의 I, me, my는 모두 그 장소를 가리킵니다. 글의 내용과 맞는 곳이 우리 학교의 어디인지 생각해 보세요.',
+      rc2: '어떤 물건이 사람처럼 말하면서 자기를 소개하는 글입니다. 글 속의 I는 장소가 아니라 그 물건입니다. 무슨 물건인지 먼저 알아내세요. key에는 열쇠 말고 다른 뜻도 있습니다. 답은 물건의 이름이 아니라 그 물건이 있는 방의 이름입니다.',
+      rc3: '어떤 장소에 가면 누가 있고 무엇이 있는지 알려 주는 글입니다. 글 속의 here(여기)가 답이 되는 장소입니다. 그곳에 있는 사람이 무엇을 해 주는지 읽고, 우리 학교의 어디인지 생각해 보세요.',
+      rc4: '어떤 장소가 사람처럼 말하면서 자기를 소개하는 글입니다. 글 속의 I와 me는 모두 그 장소를 가리킵니다. 방이 아닌 곳도 답이 될 수 있습니다. 글의 내용과 맞는 곳이 우리 학교의 어디인지 생각해 보세요.',
+      riddle: '장소의 이름은 영어로 쓰고, a나 the는 빼도 됩니다. 어디인지는 알겠는데 영어 이름이 떠오르지 않으면 우리말로 먼저 써 보세요. 맞는 장소이면 알려 줍니다. 영어 이름을 맞게 쓰면 다음 장소로 저절로 갑니다.',
+      card: '어디인지 알겠으면 휴대폰을 들고 그 장소로 걸어가세요. 벽이나 문에 선생님이 미리 붙여 둔 종이 카드가 있습니다. 게임 화면을 눌러서는 카드를 찾을 수 없습니다. 카드에는 글자 순서가 뒤섞인 영어 낱말과 그 뜻이 적혀 있습니다. 뜻을 읽고 글자를 바른 순서로 놓아 낱말을 쓰면 다음 장소로 갑니다. 종이 카드를 붙이지 않았거나 혼자 하고 있으면 ‘카드 없이 화면에서 풀기’를 누르세요. 그러면 장소 이름만 영어로 쓰면 되고, 등유는 줄지 않습니다.',
       verdict: '정해진 답이 없는 문제입니다. 남자가 들은 소리가 무엇이었는지 생각을 하나 고르고, 그렇게 생각한 근거가 되는 문장을 고르세요. 그다음 남자의 말을 얼마나 믿을 수 있는지 영어로 두 문장 이상, 열 낱말 이상 씁니다. 글 칸 위의 영어를 누르면 문장의 첫머리가 들어갑니다.',
     },
     why: {
       p1: {
-        ok: [['A neighbour heard a scream in the night.', '기록의 첫 문장과 같은 내용입니다. 기록에는 scream 대신 뜻이 비슷한 shriek이 나옵니다.']],
-        no: [['An old man said that his gold was stolen.', '금화를 도둑맞았다는 말은 기록에 없습니다. 노인이 신고한 것도 아닙니다.'],
-          ['Someone saw a fire in the house.', '불을 보았다는 말은 기록에도, 가로등지기의 말에도 없습니다.']],
+        ok: [['A neighbour heard a scream in the night.', '한 이웃이 밤중에 비명을 들었다는 뜻입니다. 기록의 첫 문장과 같은 내용입니다. 기록에는 scream 대신 뜻이 비슷한 shriek이 나옵니다.']],
+        no: [['An old man said that his gold was stolen.', '한 노인이 금화를 도둑맞았다고 말했다는 뜻입니다. 이런 말은 기록에 없고, 노인이 신고한 것도 아닙니다.'],
+          ['Someone saw a fire in the house.', '누군가 그 집에 불이 난 것을 보았다는 뜻입니다. 불을 보았다는 말은 기록에도, 가로등지기의 말에도 없습니다.']],
       },
       c1: {
         ok: [['The winter coat, 외투', '겨울 외투가 걸려 있고 주머니에 안경까지 있습니다. 시골로 떠난 사람이 두고 갈 물건이 아닙니다.'],
@@ -842,7 +947,7 @@ const STORY = {
           ['The travelling trunk, 여행 가방', '먼지가 두껍게 쌓였고 몇 달 동안 아무도 열지 않았습니다. 여행을 떠났다면 가져갔을 가방입니다.']],
         no: [['The tall clock, 괘종시계', '시계가 잘 맞는다는 것만 알려 줍니다.'],
           ['The mirror, 거울', '웃는 남자가 수상하기는 하지만, 노인이 떠났는지는 알려 주지 않습니다.'],
-          ['The umbrella, 우산', '방금 함께 온 경찰이 세워 둔 우산입니다. one of your own officers라고 적혀 있습니다.'],
+          ['The umbrella, 우산', '방금 함께 온 경찰이 세워 둔 우산입니다. 영어 설명의 one of your own officers는 여러분의 동료 경관 한 명이라는 뜻입니다.'],
           ['The boots, 장화', '노인에게는 너무 큰(far too big for the old man) 젊은 남자의 장화입니다.']],
       },
       c2: {
@@ -850,14 +955,14 @@ const STORY = {
           ['앙갚음', 'He had never wronged me. 여기서 wrong은 해를 입힌다는 뜻의 동사입니다.'],
           ['모욕', 'He had never given me insult. 노인이 모욕하는 말을 한 적이 없다는 뜻입니다.'],
           ['미움', 'I loved the old man. 노인을 사랑했다고 적었습니다. 격한 감정이 없었다는 Passion there was none.도 맞는 답입니다.'],
-          ['EYE', 'I think it was his eye! yes, it was this! 네 가지 이유를 지우고 나면 노인의 눈이 남습니다.']],
-        no: [['Object there was none.', '목적이 없었다는 말이라서 돈, 앙갚음, 모욕, 미움 가운데 어느 것도 꼭 집어 부정하지 않습니다.'],
+          ['EYE', 'I think it was his eye! yes, it was this! 노인의 눈 때문이었다는 말입니다. 네 가지 이유를 지우고 나면 노인의 눈이 남습니다.']],
+        no: [['Object there was none.', 'There was no object.의 순서를 바꾼 문장입니다. 목적이 없었다는 말이라서 돈, 앙갚음, 모욕, 미움 가운데 어느 것도 꼭 집어 부정하지 않습니다.'],
           ['He had the eye of a vulture', '노인의 눈이 어떻게 생겼는지 설명하는 문장입니다. 아니라고 말하는 never나 no가 없습니다.']],
       },
       c3: {
-        ok: [['The hour when he came, 12', 'about midnight에 문을 열었다고 적혀 있습니다. midnight은 밤 12시입니다.'],
-          ['The nights he found the eye closed, 7', 'for seven long nights, 일곱 밤 동안 찾아갔는데 눈은 늘 감겨 있었습니다.'],
-          ['The rays of light he let fall, 1', 'a single thin ray, 가는 빛 한 줄기만 비췄습니다.']],
+        ok: [['The hour when he came, 그가 찾아온 시각, 12', 'about midnight, 자정 무렵에 문을 열었다고 적혀 있습니다. midnight은 밤 12시입니다.'],
+          ['The nights he found the eye closed, 눈이 감겨 있던 밤의 수, 7', 'for seven long nights, 일곱 밤 동안 찾아갔는데 눈은 늘 감겨 있었습니다.'],
+          ['The rays of light he let fall, 그가 비춘 빛줄기의 수, 1', 'a single thin ray, 가는 빛 한 줄기만 비췄습니다.']],
         no: [['첫째 다이얼의 1', 'It took me an hour는 머리를 다 들이미는 데 한 시간이 걸렸다는 말입니다. 찾아온 시각이 아닙니다.'],
           ['셋째 다이얼의 0', 'no light shone out은 등불을 방 안에 넣을 때 빛이 새지 않았다는 말입니다. 그 뒤에 덮개를 조금 열어 빛을 비췄습니다.']],
       },
@@ -868,44 +973,44 @@ const STORY = {
           ['넷째, I resolved to open a little', '오래 기다린 다음에 등불을 아주 조금 열기로 마음먹었습니다.'],
           ['다섯째, a simple dim ray', '등불을 열자 틈에서 희미한 빛 한 줄기가 나왔습니다.'],
           ['여섯째, It was open', '빛이 닿은 노인의 눈이 활짝 뜨여 있었습니다. It은 노인의 눈입니다.'],
-          ['He wrote it tonight.', '잉크가 아직 마르지 않았으니 쓴 지 얼마 되지 않은 글입니다.']],
+          ['He wrote it tonight.', '오늘 밤에 썼다는 뜻입니다. 잉크가 아직 마르지 않았으니 쓴 지 얼마 되지 않은 글입니다.']],
         no: [['ray를 resolved보다 앞에 놓은 순서', '빛은 등불을 연 뒤에 나옵니다. 열기로 마음먹은 조각이 먼저입니다.'],
           ['It was open을 등불이 열렸다는 뜻으로 읽은 순서', 'It은 등불이 아니라 노인의 눈입니다. 빛이 눈에 닿은 다음에 볼 수 있었으니 맨 뒤에 옵니다.'],
-          ['He wrote it many years ago.', '여러 해 전에 쓴 글이라면 잉크가 다 말랐을 것입니다.'],
-          ['He wrote it with the old man’s pen.', '젖은 잉크만 보고는 누구의 펜으로 썼는지 알 수 없습니다.']],
+          ['He wrote it many years ago.', '여러 해 전에 썼다는 뜻입니다. 그랬다면 잉크가 다 말랐을 것입니다.'],
+          ['He wrote it with the old man’s pen.', '노인의 펜으로 썼다는 뜻입니다. 젖은 잉크만 보고는 누구의 펜으로 썼는지 알 수 없습니다.']],
       },
       c5: {
         ok: [['low', '낮다는 뜻입니다. 물결의 폭이 넓은 그림이 낮은 소리입니다.'],
           ['dull', '날카롭지 않고 둔탁하다는 뜻입니다. 끝이 둥근 그림입니다.'],
           ['quick', '빠르다는 뜻입니다. 간격이 좁은 그림입니다.'],
-          ['널빤지 7번, 8번, 9번', '소리가 가장 크게 나는 세 장이고, 수기에도 널빤지 세 장(three planks)을 뜯어냈다고 적혀 있습니다.']],
+          ['널빤지 7번, 8번, 9번', '소리가 가장 크게 나는 세 장이고, 일기에도 널빤지 세 장(three planks)을 뜯어냈다고 적혀 있습니다.']],
         no: [['높고 날카롭고 빠른 그림', 'low와 dull에 맞지 않습니다.'],
           ['낮고 둔탁하지만 느린 그림', 'quick에 맞지 않습니다.'],
           ['낮고 빠르지만 날카로운 그림', 'dull에 맞지 않습니다.'],
           ['널빤지 6번과 10번', '소리가 들리기는 하지만 7번, 8번, 9번보다 작습니다.']],
       },
       e0: {
-        ok: [['An old man’s shriek', '가로등지기는 노인의 목소리(an old man’s voice)를 들었다고 했습니다. 비명을 지른 사람은 젊은 남자가 아닙니다.']],
-        no: [['The page with wet ink', '수기에도 노인이 소리친 일이 나오지만, 밖에서 비명을 직접 들은 사람의 말이 더 곧바로 반박합니다.'],
+        ok: [['An old man’s shriek, 이웃의 신고', '가로등지기는 노인의 목소리(an old man’s voice)를 들었다고 했습니다. 비명을 지른 사람은 젊은 남자가 아닙니다.']],
+        no: [['The page with wet ink, 마르지 않은 일기', '일기에도 노인이 소리친 일이 나오지만, 밖에서 비명을 직접 들은 사람의 말이 더 곧바로 반박합니다.'],
           ['나머지 증거', '비명을 지른 사람이 누구인지 알려 주지 않습니다.']],
       },
       e1: {
-        ok: [['Coat, stick and trunk', '시골로 떠났다면 가져갔을 물건이 집에 그대로 있습니다.'],
-          ['The page with wet ink', '오늘 밤에 쓴 글에 노인이 자기 침대에서 소리쳤다고 적혀 있습니다. 노인은 오늘 밤 집에 있었습니다.']],
-        no: [['An old man’s shriek', '노인이 집에 있었다고 의심할 만한 증거입니다. 그런데 남자가 비명은 자기 것이라고 우기고 있어서, 집에 남은 물건이나 수기로 보여 주는 편이 확실합니다.'],
+        ok: [['Coat, stick and trunk, 집에 남은 물건', '시골로 떠났다면 가져갔을 물건이 집에 그대로 있습니다.'],
+          ['The page with wet ink, 마르지 않은 일기', '오늘 밤에 쓴 글에 노인이 자기 침대에서 소리쳤다고 적혀 있습니다. 노인은 오늘 밤 집에 있었습니다.']],
+        no: [['An old man’s shriek, 이웃의 신고', '노인이 집에 있었다고 의심할 만한 증거입니다. 그런데 남자가 비명은 자기 것이라고 우기고 있어서, 집에 남은 물건이나 일기로 보여 주는 편이 확실합니다.'],
           ['나머지 증거', '노인이 집을 떠났는지 알려 주지 않습니다.']],
       },
       e2: {
-        ok: [['The warm lantern', '오늘 밤 누군가 노인의 방 앞에서 등불을 썼습니다. 수기에는 일곱 밤 동안 자정마다 왔다고 적혀 있습니다.'],
-          ['The page with wet ink', '오늘 밤 노인의 방에서 일어난 일이 적혀 있습니다. 그 방에 들어간 사람만 쓸 수 있는 글입니다.']],
+        ok: [['The warm lantern, 따뜻한 등불', '오늘 밤 누군가 노인의 방 앞에서 등불을 썼습니다. 일기에는 일곱 밤 동안 자정마다 왔다고 적혀 있습니다.'],
+          ['The page with wet ink, 마르지 않은 일기', '오늘 밤 노인의 방에서 일어난 일이 적혀 있습니다. 그 방에 들어간 사람만 쓸 수 있는 글입니다.']],
         no: [['나머지 증거', '밤에 노인의 방에 간 사람이 있다는 것을 보여 주지 못합니다.']],
       },
       e3: {
-        ok: [['The pale blue eye', '노인을 사랑했다는 말은 수기에도 있습니다. 그런데 수기를 쓴 사람은 노인의 푸른 눈을 두려워했고, 그 눈이 노인을 해칠 이유가 되었습니다.']],
+        ok: [['The pale blue eye, 초상화의 눈', '노인을 사랑했다는 말은 일기에도 있습니다. 그런데 일기를 쓴 사람은 노인의 푸른 눈을 두려워했고, 그 눈이 노인을 해칠 이유가 되었습니다.']],
         no: [['나머지 증거', '무슨 일이 있었는지는 보여 주지만 왜 그랬는지는 알려 주지 않습니다.']],
       },
       e4: {
-        ok: [['The three planks', '소리가 가장 크게 나는 자리가 남자의 의자 아래에 있는 널빤지 세 장입니다. 수기에는 널빤지 세 장을 뜯어냈다가 다시 덮었다고 적혀 있습니다.']],
+        ok: [['The three planks, 널빤지 세 장', '소리가 가장 크게 나는 자리가 남자의 의자 아래에 있는 널빤지 세 장입니다. 일기에는 널빤지 세 장을 뜯어냈다가 다시 덮었다고 적혀 있습니다.']],
         no: [['나머지 증거', '마룻바닥 아래에 무엇이 있는지 알려 주지 않습니다.']],
       },
       rc1: {
@@ -1233,7 +1338,7 @@ const SCENES = (() => {
   /* 어두운 방. 등불이 비추는 곳만 보입니다. 가려진 부분은 game.js가 움직입니다. */
   function chamber(st) {
     const pos = STORY.c4.scraps;
-    return wrap(chamberBase() + pos.map((p, i) => st.got.includes(i) ? '' : hot('scrap', i, `수기 조각 ${i + 1}`, scrap(p.x, p.y, (i * 37) % 50 - 25), box(p.x - 50, p.y - 40, 100, 80))).join('') +
+    return wrap(chamberBase() + pos.map((p, i) => st.got.includes(i) ? '' : hot('scrap', i, `일기 조각 ${i + 1}`, scrap(p.x, p.y, (i * 37) % 50 - 25), box(p.x - 50, p.y - 40, 100, 80))).join('') +
       (st.lit ? '' : `<mask id="hole"><rect width="1000" height="800" fill="#fff"/><circle class="lightA" cx="500" cy="420" r="166" fill="#000" opacity=".4"/><circle class="lightA" cx="500" cy="420" r="126" fill="#000"/></mask>
         <rect width="1000" height="800" fill="#0b0306" mask="url(#hole)" pointer-events="none"/><polygon class="ray" points="46,746 500,308 500,532" fill="url(#beam)" pointer-events="none"/>
         <circle class="lightA" cx="500" cy="420" r="126" fill="url(#glow)" pointer-events="none" opacity=".7"/>`) +
@@ -1433,7 +1538,7 @@ const SOUND = (() => {
   });
 
   let S = blank();
-  let ui = { look: '', fb: null, light: [500, 420], before: null, typed: '', tab: 'ev', quiz: null, sure: false, own: false, fold: '' };
+  let ui = { look: '', fb: null, light: [500, 420], before: null, typed: '', tab: 'ev', quiz: null, sure: false, own: false, fold: '', known: [] };
   let set = { size: 1, sound: true };
   let saved = null;
 
@@ -1452,27 +1557,37 @@ const SOUND = (() => {
   /* 수수께끼를 풀면 곧바로 다음 장소로 가므로, 그 수수께끼의 해설은 다음 장소의 제목 아래에 둡니다. */
   const place = id => { const p = STORY.places.find(x => x.id === id), k = Object.keys(NEXT).find(x => NEXT[x] === id); return head(p.ko, p.en) + (STORY.riddles[k] && !S[id].done ? why('r' + k, '앞 수수께끼 해설 보기') : ''); };
   const nar = t => `<p class="nar">${t}</p>`;
-  const say = (who, text, face) => `<figure class="say"><div class="face">${face}</div><div><figcaption>${who}</figcaption><p lang="en">${gloss(text)}</p></div></figure>`;
-  const man = (text, t) => say('젊은 남자', text, SCENES.face(t));
+  /* 영어 아래의 ‘우리말로 보기’. 누르면 우리말 뜻이 나오고 다시 누르면 닫힙니다. 등유는 줄지 않습니다.
+     보기처럼 영어가 여러 줄이면 단추 하나를 아래에 두고, 뜻은 under가 영어마다 바로 아래에 붙입니다. */
+  const shown = id => !!S.easy['k-' + id];
+  const kor = (id, t = '', label = '우리말로 보기') => `<div class="kor">${btn('kor', label, { arg: id, kind: 'soft', more: `aria-expanded="${shown(id)}"` })}${t && shown(id) ? `<p class="ko">${esc(t)}</p>` : ''}</div>`;
+  const under = (id, t) => shown(id) ? `<small class="ko" lang="ko">${esc(t)}</small>` : '';
+  const say = (who, text, face, id, k) => `<figure class="say"><div class="face">${face}</div><div><figcaption>${who}</figcaption><p lang="en">${gloss(text)}</p>${kor(id, k)}</div></figure>`;
+  const man = (text, t, id, k) => say('젊은 남자', text, SCENES.face(t), id, k);
   const fb = id => ui.fb && ui.fb.id === id ? `<p class="fb ${ui.fb.ok ? 'ok' : 'no'}">${esc(ui.fb.text)}</p>` : '';
   /* 푸는 방법과 해설. 글은 story.js의 guide에 있고, 펼쳐 보아도 등유가 줄지 않습니다. */
   const fold = (id, label, body) => `<div class="fold">${btn('fold', label, { arg: id, kind: 'soft', more: `aria-expanded="${ui.fold === id}"` })}${ui.fold === id ? `<div class="help">${body}</div>` : ''}</div>`;
-  const how = id => fold('h-' + id, '푸는 방법', `<p>${esc(STORY.guide.how[id])}</p>`);
+  const how = (id, ...more) => fold('h-' + id, '푸는 방법', [id, ...more].map(x => `<p>${esc(STORY.guide.how[x])}</p>`).join(''));
   const why = (id, label = '해설 보기') => {
     const w = STORY.guide.why[id], list = rows => `<ul>${rows.map(([a, b]) => `<li><b>${esc(a)}</b>${esc(b)}</li>`).join('')}</ul>`;
     return fold('w-' + id, label, `<h3>정답인 이유</h3>${list(w.ok)}<h3>오답인 이유</h3>${list(w.no)}`);
   };
   const HINTS = { c1: STORY.c1.hints, c2: STORY.c2.hints, c2b: STORY.c2.hints2, c3: STORY.c3.hints, c4: STORY.c4.hints, c5: STORY.c5.hints, c5b: STORY.c5.hints2, end: STORY.end.hints };
-  function hints(id) {
+  /* 첫째 힌트는 영어라서 우리말 뜻을 따로 둡니다. */
+  const HINTK = { c1: STORY.c1.hintK, c2: STORY.c2.hintK, c2b: STORY.c2.hint2K, c3: STORY.c3.hintK, c4: STORY.c4.hintK, c5: STORY.c5.hintK, c5b: STORY.c5.hint2K, end: STORY.end.hintK };
+  function hints(id, bare) {
     const n = S.hints[id] || 0;
-    return `<div class="hints">${how(id)}${HINTS[id].slice(0, n).map((h, i) => `<p${i ? '' : ' lang="en"'}>${esc(h)}</p>`).join('')}${n < 2 ? btn('hint', `${n ? '한국어 힌트' : '영어 힌트'} 보기 <small>등유 ${HINT}</small>`, { arg: id, kind: 'soft' }) : ''}</div>`;
+    return `<div class="hints">${bare ? '' : how(id)}${HINTS[id].slice(0, n).map((h, i) => i ? `<p>${esc(h)}</p>` : `<p lang="en">${esc(h)}</p>${kor('h-' + id, HINTK[id])}`).join('')}${n < 2 ? btn('hint', `${n ? '한국어 힌트' : '영어 힌트'} 보기 <small>등유 ${HINT}</small>`, { arg: id, kind: 'soft' }) : ''}</div>`;
   }
-  const tools = id => `<div class="seg" role="group" aria-label="글의 난이도">${['원문', '쉬운 영어'].map((t, i) =>
-    btn('easy', t, { arg: `${id}:${i}`, more: `aria-pressed="${!!S.easy[id] === !!i}"` })).join('')}</div>`;
-  function paper(id, slim) {
-    const pg = STORY.pages[id], easy = !!S.easy[id];
-    const ps = pg.p || [{ o: pg.s.map(x => x.o).join(' '), e: pg.s.map(x => x.e).join(' ') }];
-    return `<article class="paper${pg.torn ? ' torn' : ''}"><div class="cap"><h2>${pg.name}</h2>${slim ? '' : tools(id)}</div>${ps.map(p => `<p lang="en">${easy ? esc(p.e) : gloss(p.o)}</p>`).join('')}</article>`;
+  /* 글을 읽는 방법. S.easy가 0이면 원문, 1이면 쉬운 영어, 2이면 원문과 우리말 뜻이 함께 나옵니다. */
+  const tools = id => `<div class="seg" role="group" aria-label="글을 읽는 방법">${['원문', '쉬운 영어', '우리말 뜻'].map((t, i) =>
+    btn('easy', t, { arg: `${id}:${i}`, more: `aria-pressed="${(S.easy[id] || 0) === i}"` })).join('')}</div>`;
+  const read = (id, x) => S.easy[id] === 1 ? esc(x.e) : gloss(x.o);
+  const ko = t => `<p class="ko">${esc(t)}</p>`;
+  function paper(id) {
+    const pg = STORY.pages[id], all = k => pg.s.map(x => x[k]).join(' ');
+    const ps = pg.p || [{ o: all('o'), e: all('e'), k: all('k') }];
+    return `<article class="paper${pg.torn ? ' torn' : ''}"><div class="cap"><h2>${pg.name}</h2>${tools(id)}</div>${ps.map(p => `<p lang="en">${read(id, p)}</p>${S.easy[id] === 2 ? ko(p.k) : ''}`).join('')}</article>`;
   }
   const evidence = (id, act = '') => {
     const e = STORY.evidence.find(x => x.id === id), body = `<span class="ic">${SCENES.icon(id)}</span><span class="tx"><b lang="en">${e.en}</b><span>${e.ko}</span></span>`;
@@ -1482,27 +1597,42 @@ const SOUND = (() => {
 
   /* 물건을 누르면 나오는 설명 카드 */
   const sheet = body => `<aside class="sheet" aria-label="살펴본 것">${btn('shut', '닫기', { kind: 'x' })}${body}</aside>`;
-  const about = (o, extra = '') => sheet(`<h2><span lang="en">${o.en}</span> <small>${o.ko}</small></h2><p lang="en">${gloss(o.t)}</p>${extra}`);
+  const about = (o, extra = '') => sheet(`<h2><span lang="en">${o.en}</span> <small>${o.ko}</small></h2><p lang="en">${gloss(o.t)}</p>${kor('t-' + ui.look, o.tK)}${extra}`);
 
   /* 종이 카드를 찾으러 다니는 방식의 안내 */
-  const walk = next => `<ol class="nar walk"><li>수수께끼의 답은 우리 학교에 있는 장소입니다. 어디인지 맞혀 보세요.</li><li>그 장소로 직접 걸어가 벽이나 문에 붙은 종이 카드를 찾으세요. 카드는 게임 화면에 나오지 않습니다.</li><li>종이 카드에는 영어 낱말의 글자가 뒤섞여 적혀 있습니다. 글자를 바른 순서로 놓은 낱말을 아래에 쓰면 ${to(next)} 갑니다.</li></ol>`;
+  const walk = next => `<ol class="nar walk"><li>답이 되는 장소로 직접 걸어가세요.</li><li>벽이나 문에 붙은 종이 카드를 찾으세요. 카드는 게임 화면에 나오지 않습니다.</li><li>종이 카드에는 영어 낱말의 글자가 뒤섞여 적혀 있습니다. 글자를 바른 순서로 놓은 낱말을 아래에 쓰면 ${to(next)} 갑니다.</li></ol>`;
   function after(k) {
     const ev = 'e' + k[1], next = NEXT[k], r = STORY.riddles[k], spot = STORY.places.find(p => p.id === next);
     const go = btn('go', spot.go, { arg: next, kind: 'main' });
     return `<section class="won" id="won">${nar(STORY[k].won)}${got(ev)}${why(k)}${!r ? go : S.open.includes(next)
-      ? `<div class="riddle"><h2>푼 수수께끼</h2><p lang="en">${gloss(r.t)}</p><p class="fb ok">답은 <span lang="en">${r.show}</span>입니다.</p>${why('r' + k)}</div>${go}`
-      : `<div class="riddle"><h2>다음 문을 여는 수수께끼</h2><p lang="en">${gloss(r.t)}</p>
-        ${S.field ? walk(spot.ko) : nar(`수수께끼의 답은 우리 학교에 있는 장소입니다. 맞히면 ${to(spot.ko)} 갑니다.`)}
-        <form data-form="riddle" data-arg="${k}"><label for="ans">${S.field ? '종이 카드에서 찾은 낱말' : '답이 되는 장소를 영어로 쓰세요'}</label>
-        <div class="row"><input id="ans" class="typed" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(ui.typed)}"><button class="main">문 열기</button></div></form>${fb('r' + k)}${S.field ? btn('room', '카드 없이 화면에서 풀기', { arg: k, kind: 'soft' }) : ''}${how(S.field ? 'card' : 'riddle')}</div>`}</section>`;
+      ? `<div class="riddle"><h2>푼 수수께끼</h2><p lang="en">${gloss(r.t)}</p>${kor('r' + k, r.k)}<p class="fb ok">답은 <span lang="en">${r.show}</span>(${r.ko})입니다.</p>${why('r' + k)}</div>${go}`
+      : `<div class="riddle"><h2>수수께끼: 장소 이름 맞히기</h2>
+        ${nar(`<b>우리 학교에 있는 장소의 이름</b>을 맞히는 문제입니다. 예를 들어 ‘교실’이나 ‘운동장’ 같은 말이 답입니다.${S.field ? '' : ` 맞히면 ${to(spot.ko)} 갑니다.`}`)}
+        <p lang="en">${gloss(r.t)}</p>${kor('r' + k, r.k)}${S.field ? walk(spot.ko) + kor('card' + k, r.cardK, '종이 카드의 영어 뜻풀이 우리말로 보기') : ''}
+        <form data-form="riddle" data-arg="${k}"><label for="ans">${S.field ? '종이 카드에서 찾은 낱말' : '장소의 이름을 영어로 쓰세요'}</label>
+        <div class="row"><input id="ans" class="typed" lang="en"${S.field ? '' : ' placeholder="예: classroom"'} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(ui.typed)}"><button class="main">문 열기</button></div></form>${fb('r' + k)}${S.field ? btn('room', '카드 없이 화면에서 풀기', { arg: k, kind: 'soft' }) : ''}${how('r' + k, S.field ? 'card' : 'riddle')}</div>`}</section>`;
+  }
+
+  /* 응접실에서 이유를 지우는 차례. 1은 이유 누르기, 2는 문장 누르기, 3은 단추 누르기입니다. 지금 할 차례의 번호가 밝게 나옵니다. */
+  const turn = () => !S.c2.motive ? 1 : S.c2.sent < 0 ? 2 : 3;
+  const line = (n, text) => `<b>${n}</b><span>${text}</span>`;
+  const step = (n, text) => `<p class="stp${turn() === n ? ' now' : ''}" id="s${n}">${line(n, text)}</p>`;
+  /* 화면 아래쪽에 붙어 다니며 지금 누를 것과 방금 낸 답의 결과를 보여 줍니다. */
+  function dock() {
+    const k = S.c2, m = STORY.c2.motives.find(x => x.id === k.motive), n = turn(), said = fb('c2'), now = (n, text) => `<p class="stp now">${line(n, text)}</p>`;
+    const body = n === 3 ? `<dl class="pair"><div><dt>이유</dt><dd>${m.ko}</dd></div><div><dt>문장</dt><dd>${esc(STORY.pages.m1.s[k.sent].k.replace(/ \(.*\)$/, ''))}</dd></div></dl>` + now(3, '서로 반대되는 뜻이면 누르세요.') + btn('strike', '이유 지우기', { kind: 'main' })
+      : n === 2 ? now(2, `‘${m.ko}’와 반대되는 문장을 누르세요.`)
+        : k.sent >= 0 ? now(1, '먼저 지울 이유를 하나 누르세요.') + btn('first', '이유 고르러 가기', { kind: 'main' })
+          : said ? '' : `<p class="stp">${line(3, '이유와 문장을 모두 고르면 여기에 ‘이유 지우기’ 단추가 나옵니다.')}</p>`;
+    return `<div class="dock${n > 1 || k.sent >= 0 || said ? ' live' : ''}">${said}${body}</div>`;
   }
 
   /* 화면 오른쪽(작은 화면에서는 아래쪽)의 글과 문제 */
   const VIEW = {
     p1() {
       const p = STORY.p1;
-      return head(p.title, p.en) + nar(p.body) + say(p.who, p.say, SCENES.lampface()) + `<p class="tip">${p.note}</p>` + paper('record') +
-        `<section class="task"><h2>${p.q}</h2><div class="picks" lang="en">${p.a.map(([t], i) => btn('p1', t, { arg: i, kind: S.p1 && p.a[i][1] ? 'pick on' : 'pick', off: S.p1 })).join('')}</div>${fb('p1')}${S.p1 ? why('p1') : how('p1')}</section>` +
+      return head(p.title, p.en) + nar(p.body) + say(p.who, p.say, SCENES.lampface(), 'p1', p.sayK) + `<p class="tip">${p.note}</p>` + paper('record') +
+        `<section class="task"><h2>${p.q}</h2>${S.p1 ? '' : nar('알맞은 답을 하나 누르세요.')}<div class="picks" lang="en">${p.a.map(([t, , k], i) => btn('p1', t + under('p1a', k), { arg: i, kind: S.p1 && p.a[i][1] ? 'pick on' : 'pick', off: S.p1 })).join('')}</div>${kor('p1a')}${fb('p1')}${S.p1 ? why('p1') : how('p1')}</section>` +
         (S.p1 ? got('e0') + btn('go', '현장으로 가기', { arg: 'p2', kind: 'main' }) : '');
     },
     p2() {
@@ -1511,70 +1641,72 @@ const SOUND = (() => {
     },
     p3() {
       const p = STORY.p3;
-      return head(p.title, p.en) + nar(p.body) + man(p.say, 0) +
-        `<section class="task"><h2>조사 규칙</h2>${nar(`등불의 기름은 100에서 시작합니다. 틀린 답을 내면 ${WRONG}, 힌트를 보면 ${HINT}가 줄어듭니다. 기름이 떨어지면 낱말 문제를 풀어 채웁니다.`)}${nar('모은 증거와 수기, 눌러 본 낱말은 위쪽의 수첩에서 다시 볼 수 있습니다.')}</section>` +
+      return head(p.title, p.en) + nar(p.body) + man(p.say, 0, 'p3', p.sayK) +
+        `<section class="task"><h2>조사 규칙</h2>${nar(`등불의 기름은 100에서 시작합니다. 틀린 답을 내면 ${WRONG}, 힌트를 보면 ${HINT}가 줄어듭니다. 기름이 떨어지면 낱말 문제를 풀어 채웁니다.`)}${nar('모은 증거와 일기, 눌러 본 낱말은 위쪽의 수첩에서 다시 볼 수 있습니다.')}</section>` +
         btn('go', '집 안으로 들어가기', { arg: 'c1', kind: 'main' });
     },
     c1() {
       const p = STORY.c1, k = S.c1, it = p.items.find(i => i.id === ui.look);
       const card = !it ? '' : about(it, k.found.includes(it.id) || k.no.includes(it.id) || k.done
         ? fb('c1') || `<p class="fb ${it.bad ? 'ok' : 'no'}">${it.fb}</p>` : btn('mark', '남자의 말과 맞지 않는 물건으로 표시하기', { arg: it.id, kind: 'main' }));
-      return card + place('c1') + nar(p.body) + man(p.say, 0) +
-        `<section class="task"><h2>현관의 물건</h2><div class="chips" lang="en">${p.items.map(i => btn('item', i.en, { arg: i.id, kind: 'chip' + (k.found.includes(i.id) ? ' on' : k.seen.includes(i.id) ? ' seen' : '') })).join('')}</div><p class="count">맞지 않는 물건 ${k.found.length}/3</p></section>` +
+      return card + place('c1') + nar(p.body) + man(p.say, 0, 'c1', p.sayK) +
+        `<section class="task"><h2>현관의 물건</h2><div class="chips" lang="en">${p.items.map(i => btn('item', i.en + under('items', i.ko), { arg: i.id, kind: 'chip' + (k.found.includes(i.id) ? ' on' : k.seen.includes(i.id) ? ' seen' : '') })).join('')}</div>${kor('items')}<p class="count">맞지 않는 물건 ${k.found.length}/3</p></section>` +
         (k.done ? fb('c1') + after('c1') : hints('c1'));
     },
     c2() {
-      const p = STORY.c2, k = S.c2, pg = STORY.pages.m1, easy = !!S.easy.m1, left = p.motives.filter(m => !(m.id in k.out)), o = p.looks[ui.look];
-      const card = o ? about({ ...o, t: k.done && o.t2 || o.t }) : '';
+      const p = STORY.c2, k = S.c2, pg = STORY.pages.m1, left = p.motives.filter(m => !(m.id in k.out)), o = p.looks[ui.look], m = p.motives.find(x => x.id === k.motive), gone = 4 - left.length;
+      const card = o ? about({ ...o, t: k.done && o.t2 || o.t, tK: k.done && o.t2K || o.tK }) : '';
       const lines = pg.s.map((s, i) => {
         const tag = p.motives.find(m => k.out[m.id] === i);
-        return `<li class="ln${tag ? ' cut' : ''}${k.sent === i ? ' on' : ''}" data-act="sent" data-arg="${i}">${left.length ? `<button type="button" class="dot" data-act="sent" data-arg="${i}" aria-pressed="${k.sent === i}" aria-label="${i + 1}번째 문장 고르기"></button>` : ''}<span lang="en">${easy ? esc(s.e) : gloss(s.o)}</span>${tag ? `<i>${tag.tag}</i>` : ''}</li>`;
+        return `<li class="ln${tag ? ' cut' : ''}${k.sent === i ? ' on' : ''}${ui.known.includes(i) ? ' known' : ''}" data-act="sent" data-arg="${i}">${left.length ? `<button type="button" class="dot" data-act="sent" data-arg="${i}" aria-pressed="${k.sent === i}" aria-label="${i + 1}번째 문장 고르기"></button>` : ''}<span lang="en">${read('m1', s)}</span>${tag ? `<i>${tag.tag}</i>` : ''}<small class="ko">${esc(s.k)}</small></li>`;
       }).join('');
-      return card + place('c2') + nar(p.body) + man(p.say, 0) +
-        `<section class="task"><h2>노인을 해칠 만한 이유 지우기</h2>${nar(p.task1)}<div class="motives">${p.motives.map(m =>
-          btn('motive', `<span lang="en">${m.en}</span><small>${m.ko}</small>`, { arg: m.id, kind: 'motive' + (m.id in k.out ? ' out' : ''), off: m.id in k.out, more: `aria-pressed="${k.motive === m.id}"` })).join('')}</div>` +
-        `<article class="paper torn"><div class="cap"><h2>${pg.name}</h2>${tools('m1')}</div><ol class="lines">${lines}</ol></article>` +
-        (left.length ? `<div class="dock${k.motive || k.sent >= 0 ? ' live' : ''}">${btn('strike', '고른 문장으로 이유 지우기', { kind: 'main', off: !k.motive || k.sent < 0 })}</div>` : '') + fb('c2') + '</section>' +
-        (left.length ? hints('c2') : `<section class="task"><h2>장식장의 자물쇠</h2>${nar(p.task2)}${k.done ? '' : `<form data-form="lock"><label for="eye">영어 낱말 세 글자</label><div class="row"><input id="eye" class="lockin" lang="en" maxlength="3" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" value="${esc(ui.typed)}"><button class="main">자물쇠 열기</button></div></form>${fb('c2b')}${hints('c2b')}`}</section>`) +
+      return card + place('c2') + nar(p.body) + man(p.say, 0, 'c2', p.sayK) +
+        `<section class="task"><h2>사실이 아닌 이유 지우기</h2>` + (left.length ? nar(p.task1) + (gone ? '' : `<p class="ex">${p.example}</p>`) + how('c2') + step(1, gone ? '남은 이유 가운데 하나를 누르세요.' : '지울 이유를 하나 누르세요.') : '') +
+        `<div class="motives">${p.motives.map(m =>
+          btn('motive', `<span lang="en">${m.en}</span><small>${m.ko}</small>`, { arg: m.id, kind: 'motive' + (m.id in k.out ? ' out' : ''), off: m.id in k.out, more: `aria-pressed="${k.motive === m.id}"` })).join('')}</div><p class="count">지운 이유 ${gone}/4</p>` +
+        (left.length ? step(2, `${m ? `‘${m.ko}’와` : '그 이유와'} 반대되는 문장을 일기에서 찾아 누르세요. 누른 문장 아래에 우리말 뜻이 나옵니다.`) : '') +
+        `<article class="paper torn"><div class="cap"><h2>${pg.name}</h2>${tools('m1')}</div><ol class="lines${left.length ? '' : ' done'}${S.easy.m1 === 2 ? ' all' : ''}">${lines}</ol></article>` +
+        (left.length ? dock() : fb('c2')) + '</section>' +
+        (left.length ? hints('c2', true) : `<section class="task" id="lock"><h2>장식장의 자물쇠</h2>${nar(p.task2)}${k.done ? '' : `<form data-form="lock"><label for="eye">영어 낱말 세 글자</label><div class="row"><input id="eye" class="lockin" lang="en" maxlength="3" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" value="${esc(ui.typed)}"><button class="main">자물쇠 열기</button></div></form>${fb('c2b')}${hints('c2b')}`}</section>`) +
         (k.done ? after('c2') : '');
     },
     c3() {
       const p = STORY.c3, k = S.c3, o = p.looks[ui.look];
-      return (o ? about(o) : '') + place('c3') + nar(p.body) + man(p.say, 1) + paper('m2') +
-        `<section class="task"><h2>방문의 숫자 자물쇠</h2>${nar(p.task)}<div class="dials">${p.dials.map((d, i) => `<div class="dial"><span lang="en">${d.en}</span><div>${btn('dial', '−', { arg: `${i}:-1`, off: k.done, more: `aria-label="${i + 1}번 다이얼 숫자 줄이기"` })}<output aria-label="${i + 1}번 다이얼">${k.dials[i]}</output>${btn('dial', '+', { arg: `${i}:1`, off: k.done, more: `aria-label="${i + 1}번 다이얼 숫자 늘리기"` })}</div></div>`).join('')}</div>` +
+      return (o ? about(o) : '') + place('c3') + nar(p.body) + man(p.say, 1, 'c3', p.sayK) + paper('m2') +
+        `<section class="task"><h2>방문의 숫자 자물쇠</h2>${nar(p.task)}<div class="dials">${p.dials.map((d, i) => `<div class="dial"><span lang="en">${d.en}</span><div>${btn('dial', '−', { arg: `${i}:-1`, off: k.done, more: `aria-label="${i + 1}번 다이얼 숫자 줄이기"` })}<output aria-label="${i + 1}번 다이얼">${k.dials[i]}</output>${btn('dial', '+', { arg: `${i}:1`, off: k.done, more: `aria-label="${i + 1}번 다이얼 숫자 늘리기"` })}</div>${under('dials', d.enK)}</div>`).join('')}</div>${kor('dials')}` +
         (k.done ? '' : btn('try', '문 열어 보기', { kind: 'main' })) + fb('c3') + '</section>' + (k.done ? after('c3') : hints('c3'));
     },
     c4() {
-      const p = STORY.c4, k = S.c4, strip = i => `<span lang="en">${esc(p.scraps[i].o)}</span>`;
+      const p = STORY.c4, k = S.c4, strip = i => { const s = p.scraps[i]; return `<span lang="en">${read('scraps', s)}</span>${S.easy.scraps === 2 ? `<small class="ko">${esc(s.k)}</small>` : ''}`; };
       let body;
       if (k.stage === 0) body = nar(p.body) + paper('dark') +
-        `<section class="task"><h2>등불을 비출 곳</h2><div class="chips" lang="en">${p.scraps.map((s, i) => btn('beam', k.got.includes(i) ? s.at : lit(i) ? 'Pick up the paper' : s.at, { arg: i, kind: 'chip' + (k.got.includes(i) ? ' on' : lit(i) ? ' hot1' : ''), off: k.got.includes(i) })).join('')}</div><p class="count">찾은 조각 ${k.got.length}/6</p>${k.got.length ? `<ul class="scraps">${k.got.map(i => `<li>${strip(i)}</li>`).join('')}</ul>` : ''}${how('c4a')}</section>`;
+        `<section class="task"><h2>등불을 비출 곳</h2>${nar(p.task0)}<div class="chips" lang="en">${p.scraps.map((s, i) => btn('beam', !k.got.includes(i) && lit(i) ? 'Pick up the paper' + under('at', '종이 줍기') : s.at + under('at', s.atK), { arg: i, kind: 'chip' + (k.got.includes(i) ? ' on' : lit(i) ? ' hot1' : ''), off: k.got.includes(i) })).join('')}</div>${kor('at')}<p class="count">찾은 조각 ${k.got.length}/6</p>${k.got.length ? `<ul class="scraps">${k.got.map(i => `<li>${strip(i)}</li>`).join('')}</ul>` : ''}${how('c4a')}</section>`;
       else if (k.stage === 1) {
         const rest = p.shuffle.filter(i => !k.order.includes(i));
-        body = `<section class="task"><h2>수기 조각 맞추기</h2>${nar(p.task2)}<ol class="slots">${[0, 1, 2, 3, 4, 5].map(n => { const i = k.order[n]; return `<li>${i === undefined ? '<em>빈자리</em>' : btn('unput', strip(i), { arg: i, kind: 'scrap' })}</li>`; }).join('')}</ol>` +
+        body = `<section class="task"><h2>일기 조각 맞추기</h2>${nar(p.task2)}${tools('scraps').replace('class="seg"', 'class="seg dark"')}<ol class="slots">${[0, 1, 2, 3, 4, 5].map(n => { const i = k.order[n]; return `<li>${i === undefined ? '<em>빈자리</em>' : btn('unput', strip(i), { arg: i, kind: 'scrap' })}</li>`; }).join('')}</ol>` +
           (rest.length ? `<div class="pool">${rest.map(i => btn('put', strip(i), { arg: i, kind: 'scrap' })).join('')}</div>` : btn('sort', '순서 확인하기', { kind: 'main' })) + fb('c4') + '</section>' + hints('c4');
-      } else body = paper('m3') + `<section class="task"><h2 lang="en">${p.ask}</h2>${nar(p.askKo)}<div class="picks" lang="en">${p.a.map(([t, ok], i) => btn('ink', t, { arg: i, kind: k.done && ok ? 'pick on' : 'pick', off: k.done })).join('')}</div>${fb('c4')}${k.done ? '' : how('c4b')}</section>` + (k.done ? after('c4') : '');
+      } else body = paper('m3') + `<section class="task"><h2 lang="en">${p.ask}</h2>${nar(p.askKo)}<div class="picks" lang="en">${p.a.map(([t, ok, ko], i) => btn('ink', t + under('ink', ko), { arg: i, kind: k.done && ok ? 'pick on' : 'pick', off: k.done })).join('')}</div>${kor('ink')}${fb('c4')}${k.done ? '' : how('c4b')}</section>` + (k.done ? after('c4') : '');
       return place('c4') + body;
     },
     c5() {
       const p = STORY.c5, k = S.c5;
       const loud = v => v > 8 ? '아주 크게 들립니다' : v > 5 ? '꽤 크게 들립니다' : v > 2 ? '희미하게 들립니다' : '거의 들리지 않습니다';
       const bar = v => `<span class="bar" aria-hidden="true">${[1, 2, 3, 4, 5].map(n => `<i${n <= Math.round(v / 2) ? ' class="on"' : ''}></i>`).join('')}</span>`;
-      if (!k.stage) return place('c5') + nar(p.body) + man(p.say, 1) + paper('m4') +
+      if (!k.stage) return place('c5') + nar(p.body) + man(p.say, 1, 'c5', p.sayK) + paper('m4') +
         `<section class="task"><h2>들려오는 소리</h2>${nar(p.task1)}<div class="waves">${p.waves.map((w, i) => btn('wave', SCENES.wave(w), { arg: i, kind: 'wave', more: `aria-pressed="${k.wave === i}" aria-label="소리 ${i + 1}번 듣고 고르기"` })).join('')}</div>${btn('hear', '이 소리로 정하기', { kind: 'main', off: k.wave < 0 })}${fb('c5')}</section>` + hints('c5');
       const v = k.cur < 0 ? 0 : SCENES.strength(k.cur), on = k.mark.includes(k.cur);
       return (ui.look === 'plank' && !k.done ? sheet(`<h2>널빤지 ${k.cur + 1}번</h2><p>${bar(v)} 소리가 ${loud(v)}.</p>${btn('chalk', on ? '분필 표시 지우기' : '분필로 표시하기', { kind: on ? 'soft' : 'main' })}`) : '') +
-        place('c5') + (k.done ? '' : nar(p.body)) + man(p.say, 1) + paper('m4') +
+        place('c5') + (k.done ? '' : nar(p.body)) + man(p.say, 1, 'c5', p.sayK) + paper('m4') +
         `<section class="task"><h2>소리가 나는 자리</h2>${nar(p.task2)}<div class="planks">${Array.from({ length: 12 }, (_, i) => btn('plank', `<b>${i + 1}</b>${bar(k.heard.includes(i) ? SCENES.strength(i) : 0)}`, { arg: i, kind: 'plankb' + (k.mark.includes(i) ? ' on' : ''), off: k.done, more: `aria-label="널빤지 ${i + 1}번${k.heard.includes(i) ? ', ' + loud(SCENES.strength(i)) : ''}${k.mark.includes(i) ? ', 표시함' : ''}"` })).join('')}</div>` +
         (k.done ? '' : btn('floor', `표시한 널빤지 ${k.mark.length}장 확인하기`, { kind: 'main', off: !k.mark.length })) + fb('c5') + '</section>' + (k.done ? after('c5') : hints('c5b'));
     },
     end() {
       const p = STORY.end, k = S.end, now = p.lies[k.i];
-      const inner = t => `<div class="paper strip"><h2>젊은 남자의 속마음</h2><p lang="en">${gloss(t)}</p></div>`;
+      const inner = (t, k) => `<div class="paper strip"><h2>젊은 남자의 속마음</h2><p lang="en">${gloss(t)}</p>${ko(k)}</div>`;
       if (k.done) return place('end') + paper('confess') + nar('비명은 자백이 되었습니다. 창밖이 밝아 옵니다.') + btn('go', '동이 튼 뒤로 가기', { arg: 'epi', kind: 'main' });
-      const top = place('end') + `<p class="count">${k.i + 1}/${p.lies.length}</p>`;
-      if (k.hit) return top + (now.back ? man(now.back, k.i + 1) : nar('젊은 남자는 더 이상 대답하지 못합니다.')) + inner(now.o) + why('e' + k.i) + btn('nextlie', k.i < 4 ? '다음 말 듣기' : '남자를 지켜보기', { kind: 'main' });
-      return top + (k.i ? '' : nar(p.body) + inner(p.start)) + man(now.t, k.i) + `<section class="task"><h2>반박할 증거 고르기</h2><div class="evs">${STORY.evidence.map(e => evidence(e.id, 'show')).join('')}</div>${fb('end')}</section>` + hints('end');
+      const top = place('end') + `<p class="count">거짓말 ${k.i + 1}/${p.lies.length}</p>`;
+      if (k.hit) return top + (now.back ? man(now.back, k.i + 1, 'back' + k.i, now.backK) : nar('젊은 남자는 더 이상 대답하지 못합니다.')) + inner(now.o, now.k) + why('e' + k.i) + btn('nextlie', k.i < 4 ? '다음 말 듣기' : '남자를 지켜보기', { kind: 'main' });
+      return top + (k.i ? '' : nar(p.body) + inner(p.start, p.startK)) + man(now.t, k.i, 'lie' + k.i, now.tK) + `<section class="task"><h2>반박할 증거 고르기</h2>${nar(p.task)}<div class="evs">${STORY.evidence.map(e => evidence(e.id, 'show')).join('')}</div>${fb('end')}</section>` + hints('end');
     },
     epi() {
       const p = STORY.epi;
@@ -1584,8 +1716,8 @@ const SOUND = (() => {
       const p = STORY.verdict, k = S.verdict;
       const list = (name, rows, now) => `<div class="opts">${rows.map((r, i) => `<label class="opt"><input type="radio" name="${name}" value="${i}"${now === i ? ' checked' : ''}><span>${r}</span></label>`).join('')}</div>`;
       return head(p.title, p.en) + `<form data-form="verdict"><fieldset><legend>${p.q1}</legend>${list('pick', p.picks.map(([en, ko]) => `<b lang="en">${en}</b> <small>${ko}</small>`), k.pick)}</fieldset>
-        <fieldset><legend>${p.q2}</legend>${list('quote', p.quotes.map(q => `<span class="q" lang="en">${esc(plain(q))}</span>`), k.quote)}</fieldset>
-        <div class="write"><label for="text">${p.q3}</label><div class="chips" lang="en">${p.starters.map((t, i) => btn('starter', esc(t.trim()) + ' …', { arg: i, kind: 'chip' })).join('')}</div><textarea id="text" class="typed" lang="en" rows="7" maxlength="1500">${esc(k.text)}</textarea></div>${how('verdict')}${fb('verdict')}<button class="main">사건 보고서 만들기</button></form>`;
+        <fieldset><legend>${p.q2}</legend>${list('quote', p.quotes.map((q, i) => `<span class="q" lang="en">${esc(plain(q))}</span> <small class="ko">${esc(p.quotesKo[i])}</small>`), k.quote)}</fieldset>
+        <div class="write"><label for="text">${p.q3}</label><div class="chips" lang="en">${p.starters.map((t, i) => btn('starter', esc(t.trim()) + ' …' + under('starters', p.startersK[i]), { arg: i, kind: 'chip' })).join('')}</div>${kor('starters')}<textarea id="text" class="typed" lang="en" rows="7" maxlength="1500">${esc(k.text)}</textarea></div>${how('verdict')}${fb('verdict')}<button class="main">사건 보고서 만들기</button></form>`;
     },
     report() {
       const row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`, v = S.verdict, p = STORY.verdict;
@@ -1662,7 +1794,7 @@ const SOUND = (() => {
     if (STORY.places.some(p => p.id === step) && !S.open.includes(step)) S.open.push(step);
     const page = { p1: 'record', p2: 'knock', c3: 'm2', c5: 'm4' }[step];
     if (page) keep(page);
-    Object.assign(ui, { look: '', fb: null, typed: '', fold: '' });
+    Object.assign(ui, { look: '', fb: null, typed: '', fold: '', known: [] });
     S.step = step;
     hush();
     draw();
@@ -1735,7 +1867,7 @@ const SOUND = (() => {
     riddle(form, k) {
       const r = STORY.riddles[k], raw = $('#ans').value, a = norm(raw), id = 'r' + k;
       ui.typed = raw;
-      if (!a) return soft(id, '낱말을 먼저 써 넣으세요.');
+      if (!a) return soft(id, S.field ? '낱말을 먼저 써 넣으세요.' : '장소의 이름을 먼저 써 넣으세요.');
       const isPlace = r.ans.includes(a), ko = a.replace(/실로?$/, '실') === r.ko || a === r.ko;
       if (S.field ? a === r.word.toLowerCase() : isPlace) {
         ui.typed = '';
@@ -1771,6 +1903,8 @@ const SOUND = (() => {
     },
   };
 
+  const hold = () => { const t = $('#ans, #eye'); if (t) ui.typed = t.value; };
+
   const ACT = {
     go: step => { if (step !== S.step) { SOUND.play(step === 'p2' ? 'bell' : step === 'c1' ? 'door' : 'page'); go(step); } },
     resume() { S = saved; saved = null; go(S.step); },
@@ -1779,7 +1913,7 @@ const SOUND = (() => {
     /* 종이 카드가 없을 때 장소 이름만 영어로 쓰는 방식으로 바꿉니다. 등유는 줄지 않습니다.
        칸에 이미 맞는 장소를 써 두었으면 곧바로 다음 장소로 갑니다. */
     room(k) {
-      const text = '이제 답이 되는 장소를 영어로 쓰면 됩니다. 종이 카드는 찾지 않아도 됩니다.';
+      const text = '이제 수수께끼의 답인 장소 이름을 영어로 쓰면 됩니다. 종이 카드는 찾지 않아도 됩니다.';
       S.field = false;
       ui.typed = $('#ans').value;
       if (STORY.riddles[k].ans.includes(norm(ui.typed))) return FORM.riddle(null, k);
@@ -1803,7 +1937,12 @@ const SOUND = (() => {
       SOUND.play('tap');
       showWord(el, w, el.dataset.ko);
     },
-    easy(arg) { const [id, v] = arg.split(':'); S.easy[id] = +v; draw(); },
+    easy(arg) {
+      const [id, v] = arg.split(':'), y = $('#notes .dbody')?.scrollTop;
+      S.easy[id] = +v;
+      draw();
+      if ($('#notes').open) { notes(); $('#notes .dbody').scrollTop = y; $(`#notes [data-arg="${arg}"]`).focus({ preventScroll: true }); }
+    },
     hint(id) { S.hints[id] = (S.hints[id] || 0) + 1; SOUND.play('page'); burn(HINT); tell(HINTS[id][S.hints[id] - 1]); draw(); },
     p1(i) { if (STORY.p1.a[i][1]) { S.p1 = true; learn('e0'); right('p1', '맞습니다. 신고를 수첩에 적었습니다.'); } else soft('p1', '기록과 다릅니다. 이웃이 무엇을 들었는지 다시 읽어 보세요.'); draw(); },
     knock() {
@@ -1824,11 +1963,13 @@ const SOUND = (() => {
       } else { k.no.push(id); wrong('c1', it.fb); }
       draw();
     },
-    motive(id) { S.c2.motive = id; ui.fb = null; SOUND.play('tap'); draw(); },
+    motive(id) { S.c2.motive = id; ui.fb = null; SOUND.play('tap'); draw(); if (S.c2.sent < 0) reveal('#s2'); },
+    first: () => reveal('#s1'),
     sent(i) { choose(+i); SOUND.play('tap'); },
     strike() {
-      const p = STORY.c2, k = S.c2, m = p.motives.find(x => x.id === k.motive), s = STORY.pages.m1.s[k.sent];
-      if (s.hits?.includes(m.id)) { k.out[m.id] = k.sent; k.motive = ''; k.sent = -1; right('c2', m.ok); if (Object.keys(k.out).length === 4) reveal('form[data-form="lock"]'); }
+      const p = STORY.c2, k = S.c2, m = p.motives.find(x => x.id === k.motive), i = k.sent, s = STORY.pages.m1.s[i];
+      k.sent = -1;
+      if (s.hits?.includes(m.id)) { k.out[m.id] = i; k.motive = ''; right('c2', m.ok); reveal(Object.keys(k.out).length === 4 ? '#lock' : '#s1'); }
       else if (s.soft?.[m.id]) soft('c2', s.soft[m.id]);
       else wrong('c2', p.miss);
       draw();
@@ -1875,7 +2016,7 @@ const SOUND = (() => {
     chalk() { const k = S.c5; k.mark = k.mark.includes(k.cur) ? k.mark.filter(x => x !== k.cur) : [...k.mark, k.cur]; ui.look = ''; SOUND.play('page'); draw(); },
     floor() {
       const k = S.c5, p = STORY.c5;
-      if (k.mark.length !== 3) soft('c5', '수기에 적힌 널빤지의 수와 다릅니다. 셋째 장의 뒷면을 다시 읽어 보세요.');
+      if (k.mark.length !== 3) soft('c5', '일기에 적힌 널빤지의 수와 다릅니다. 셋째 장의 뒷면을 다시 읽어 보세요.');
       else if (same([...k.mark].sort((a, b) => a - b), p.planks)) { k.done = true; k.cur = 7; ui.look = ''; learn('e5'); right('c5', '세 장 모두 맞았습니다.'); draw(); reveal('#won'); return; }
       else wrong('c5', '소리가 더 크게 나는 널빤지가 있습니다.');
       draw();
@@ -1894,8 +2035,8 @@ const SOUND = (() => {
       toTop();
     },
     starter(i) {
-      const t = $('#text'), add = STORY.verdict.starters[i], gap = t.value && !/\s$/.test(t.value) ? ' ' : '';
-      t.setRangeText(gap + add, t.selectionEnd, t.selectionEnd, 'end');
+      const t = $('#text'), add = STORY.verdict.starters[i], at = t.selectionEnd || t.value.length, gap = at && !/\s$/.test(t.value.slice(0, at)) ? ' ' : '';
+      t.setRangeText(gap + add, at, at, 'end');
       S.verdict.text = t.value;
       t.focus();
     },
@@ -1911,7 +2052,8 @@ const SOUND = (() => {
     guide: () => guide(),
     begin() { store.put(KEY + '-how', 1); $('#guide').close(); if (ui.run) ui.run(); },
     /* 쓰던 답이 다시 그리면서 지워지지 않게 먼저 옮겨 둡니다. */
-    fold(id) { const t = $('#ans, #eye'); if (t) ui.typed = t.value; ui.fold = ui.fold === id ? '' : id; SOUND.play('tap'); draw(); },
+    fold(id) { hold(); ui.fold = ui.fold === id ? '' : id; SOUND.play('tap'); draw(); },
+    kor(id) { hold(); S.easy['k-' + id] = !shown(id); SOUND.play('tap'); draw(); },
     close(id) { $('#' + id).close(); },
     sound() { set.sound = !set.sound; SOUND.on = set.sound; store.put(KEY + '-set', set); menu(); if (set.sound) SOUND.play('tap'); },
     size(v) { set.size = +v; store.put(KEY + '-set', set); document.documentElement.style.setProperty('--fs', set.size); menu(); },
@@ -1931,11 +2073,13 @@ const SOUND = (() => {
   };
 
   function choose(i) {
-    const k = S.c2;
-    k.sent = i;
-    $$('.ln').forEach(l => { const on = +l.dataset.arg === i; l.classList.toggle('on', on); $('.dot', l)?.setAttribute('aria-pressed', on); });
-    const b = $('[data-act="strike"]');
-    if (b) { b.disabled = !k.motive; b.parentElement.classList.add('live'); }
+    S.c2.sent = i;
+    if (!ui.known.includes(i)) ui.known.push(i);
+    if (ui.fb?.id === 'c2') ui.fb = null;
+    $$('.ln').forEach(l => { const on = +l.dataset.arg === i; l.classList.toggle('on', on); if (on) l.classList.add('known'); $('.dot', l)?.setAttribute('aria-pressed', on); });
+    $$('.stp[id]').forEach(e => e.classList.toggle('now', e.id === 's' + turn()));
+    const d = $('.dock');
+    if (d) d.outerHTML = dock();
   }
 
   /* 누른 자리 옆에 잠깐 나오는 글. 낱말 뜻과 잠긴 장소 안내에 씁니다. */
@@ -1955,9 +2099,9 @@ const SOUND = (() => {
 
   /* 조사 수첩 */
   function notes() {
-    const tabs = [['ev', '증거', S.ev.length], ['pg', '수기', S.pages.length], ['wd', '낱말', S.words.length]];
+    const tabs = [['ev', '증거', S.ev.length], ['pg', '일기', S.pages.length], ['wd', '낱말', S.words.length]];
     const body = ui.tab === 'ev' ? (S.ev.length ? S.ev.map(id => evidence(id)).join('') : nar('아직 모은 증거가 없습니다.'))
-      : ui.tab === 'pg' ? (S.pages.length ? S.pages.map(id => paper(id, true)).join('') : nar('아직 찾은 글이 없습니다.'))
+      : ui.tab === 'pg' ? (S.pages.length ? S.pages.map(id => paper(id)).join('') : nar('아직 찾은 글이 없습니다.'))
         : S.words.length ? `<dl class="words">${S.words.map(([w, ko]) => `<div><dt lang="en">${esc(w)}</dt><dd>${esc(ko)}</dd></div>`).join('')}</dl>` : nar('밑줄이 있는 낱말을 누르면 여기에 모입니다.');
     document.body.append($('#pop'));
     $('#notes').innerHTML = `<div class="dhead"><h2>조사 수첩</h2>${btn('close', '닫기', { arg: 'notes', kind: 'x' })}</div><div class="tabs">${tabs.map(([id, t, n]) => btn('tab', `${t} <b>${n}</b>`, { arg: id, more: `aria-pressed="${ui.tab === id}"` })).join('')}</div><div class="dbody">${body}</div>`;

@@ -164,7 +164,7 @@ button.ear.ear[aria-pressed=true]{background:#ffd45e;color:#1d1a16}
 .en{white-space:pre-line;font-size:18px;line-height:1.5;font-weight:650;background:var(--panel);border-radius:12px;padding:12px 14px}
 .no{display:inline-grid;place-items:center;min-width:1.35em;height:1.35em;margin-right:.25em;border-radius:99px;background:#1b2326;color:#fff;font:700 .78em/1 'Pretendard Variable',Pretendard,sans-serif;vertical-align:.08em}
 .un{white-space:nowrap}.un u{text-underline-offset:4px;text-decoration-thickness:2px}
-.ticket .no,.en .no,.q .no{background:#fff;color:#1b2326}
+.ticket .no,.en .no,.q .no,.ko .no{background:#fff;color:#1b2326}
 .ticket,.mail,.card.note,.orn p{font-size:17px;font-weight:550;line-height:1.6}
 .hd{font-size:15px;font-weight:700;line-height:1.4;margin:0 0 10px;padding-bottom:10px;border-bottom:1.5px dashed #ffffff88}
 .mail{background:#efe4cc;color:#3a2a18}
@@ -293,11 +293,13 @@ button.ear.ear[aria-pressed=true]{background:#ffd45e;color:#1d1a16}
      style은 note(쪽지), board(게시판), ticket(승차권, color와 head 함께), mail(편지, date 함께), story(빠진 문장이 있는 이야기, list 함께), talk(말풍선, list 함께) 중 하나.
      글에서 {4|arrive}처럼 쓰면 밑줄 친 낱말 앞에 번호 4가 붙고, {3}처럼 쓰면 번호만 나온다. 스피커 단추는 이 번호를 읽지 않는다.
      note: 카드 아래에 나오는 우리말 설명. words: 카드 아래에 나오는 낱말 뜻.
+     ko: 단서의 우리말 뜻. 카드 아래의 ‘우리말로 보기’를 누르면 나온다. 영어를 고치면 함께 고친다. 비우면 단추가 나오지 않는다.
      mark: 단서 아래에 붙는 ‘내 답’ 칸. {pick:'12345'}는 번호 하나 고르기, {many:'123456'}은 여러 개 고르기, {order:'123456'}은 차례대로 누르기, {write:'빠진 글자'}는 직접 적기.
        누를 말이 두 글자가 넘으면 {pick:['몽글','까망']}처럼 쓴다. name은 칸의 이름이고, 칸이 여러 개이면 [{name:'눈꽃',pick:'12345'},{name:'별',pick:'12345'}]처럼 쓴다. 비우면 칸이 나오지 않는다.
      after: 이 자물쇠를 연 뒤에야 볼 수 있는 단서. before는 그 전에 누르면 나오는 말.
    locks: 자물쇠. type은 dial(다이얼), keypad(숫자 키패드), letters(알파벳 키패드), clock(시계 바늘), choice(고르기), text(직접 입력).
      prompt: 자물쇠 창의 맨 위에 나오는 우리말. ask: 그 아래에 나오는 영어 질문.
+     askKo, qKo: ask와 q의 우리말 뜻. 영어 아래의 ‘우리말로 보기’를 누르면 나온다. 영어를 고치면 함께 고친다.
      order: 이 자물쇠에 쓰는 단서의 at을 자물쇠의 차례대로 쓴 목록. 단서와 체크한 답이 ‘수첩’에 이 차례로 나온다. 비우면 clues에 쓴 차례로 나온다.
      answer: 정답. 여러 답을 받으려면 ['답1', '답2']처럼 쓴다. 띄어쓰기와 대소문자는 구분하지 않는다.
      near: 자주 나오는 오답과 그때 보여 줄 말. 물음표는 아무 글자나 하나라는 뜻이라서 ‘3???’는 3으로 시작하는 네 자리 답이다.
@@ -320,11 +322,11 @@ const GAME={
  guide:{
   goal:'스노볼 속 마을에 갇혔어요. 자정이 되기 전에, 그러니까 30분 안에 마을 다섯 곳의 자물쇠 6개를 모두 열고 밖으로 나가는 게임이에요. 단서와 문제는 영어로 되어 있어요.',
   steps:[
-   ['단서 찾기','그림에서 반짝이는 곳을 누르면 영어로 된 단서가 열려요. 한 번 본 단서는 ‘수첩’에서 다시 볼 수 있어요. 영어 글 끝의 스피커 단추를 누르면 그 영어를 소리로 들을 수 있어요.'],
+   ['단서 찾기','그림에서 반짝이는 곳을 누르면 영어로 된 단서가 열려요. 한 번 본 단서는 ‘수첩’에서 다시 볼 수 있어요. 영어 글 끝의 스피커 단추를 누르면 그 영어를 소리로 들을 수 있어요. 영어 뜻을 모르겠으면 글 아래의 ‘우리말로 보기’를 누르세요.'],
    ['답 체크','알아낸 답을 단서 아래의 ‘내 답’에서 누르거나 적어 두세요. 체크한 답은 ‘수첩’과 자물쇠 창에 자물쇠 칸과 같은 순서로 나와요.'],
    ['문제 확인','그림 아래의 큰 단추를 누르면 자물쇠와 영어 질문이 나와요. 무엇을 하라는 말인지 모르겠으면 ‘푸는 방법’을 눌러 보세요. 우리말로 설명해 줘요.'],
    ['답 넣기','단서를 읽고 알아낸 번호나 시각, 글자를 자물쇠에 넣어요. 맞힌 뒤에 ‘해설 보기’를 누르면 정답인 이유와 오답인 이유를 볼 수 있어요. 그 장소의 자물쇠를 모두 열면 다음 장소로 가요.'],
-   ['힌트와 시간','‘힌트’는 하나 볼 때마다 걸린 시간에 1분이 더해져요. ‘푸는 방법’은 몇 번을 봐도 더해지지 않아요. 정해진 시간이 지나도 끝까지 풀 수 있어요.']],
+   ['힌트와 시간','‘힌트’는 하나 볼 때마다 걸린 시간에 1분이 더해져요. ‘푸는 방법’과 ‘우리말로 보기’는 몇 번을 봐도 더해지지 않아요. 정해진 시간이 지나도 끝까지 풀 수 있어요.']],
   how:{
    locker:'승차권마다 잘못된 곳이 하나씩 있어요. 빨간 승차권에서는 어법에 맞지 않는 곳을, 파란 승차권에서는 앞뒤 내용과 맞지 않는 낱말을, 초록 승차권에서는 글의 흐름과 상관없는 문장을 찾으세요. 찾은 곳의 번호를 같은 색 다이얼 칸에 맞추면 돼요. 출발 시간표는 이 문제에서 쓰지 않아요. 나중에 필요하니 기억해 두세요.',
    safe:'레시피 카드의 단계는 차례가 뒤섞여 있어요. 먼저 진열장 옆 쪽지를 읽고 이미 끝난 단계를 빼세요. 그러면 네 단계가 남아요. 주문서에는 평소와 다르게 해 달라는 부탁이 있으니, 그 부탁에 맞게 네 단계를 차례로 놓고 번호를 넣으세요.',
@@ -351,20 +353,24 @@ const GAME={
  {id:'station',short:'기차역',name:'눈 내리는 기차역',scene:'station',
   intro:'눈이 무릎까지 쌓인 기차역 대합실. 막차는 이미 떠났고 난로만 혼자 타고 있다. 분실물 보관함에 색깔 다이얼 자물쇠가 걸려 있다.\n\n반짝이는 물건을 눌러 단서를 모아 보자.',
   clues:[
-   {at:'timetable',title:'출발 시간표',style:'board',text:'DEPARTURES\nto Snowflake Square\n\n5:20 PM\n6:40 PM\n7:55 PM  Last train\n\nThere are no more trains today.'},
+   {at:'timetable',title:'출발 시간표',style:'board',text:'DEPARTURES\nto Snowflake Square\n\n5:20 PM\n6:40 PM\n7:55 PM  Last train\n\nThere are no more trains today.',
+     ko:'출발 시간표\n눈꽃 광장행\n\n오후 5시 20분\n오후 6시 40분\n오후 7시 55분  막차\n\n오늘은 더 이상 열차가 없습니다.'},
    {at:'redTicket',title:'빨간 승차권',mark:{pick:'12345'},style:'ticket',color:'#b3202b',head:'One underlined part is grammatically wrong.',text:'Passengers {1|waiting} for the night train should stand behind the yellow line. The train, {2|which} runs only in winter, leaves as soon as everyone {3|is} on board. Anyone who {4|arrive} late will have to wait {5|until} the next evening.',
+     ko:'밑줄 친 곳 가운데 하나는 어법에 맞지 않는다.\n밤 열차를 {1|기다리는} 승객은 노란 선 뒤에 서야 합니다. {2|겨울에만 다니는} 이 열차는 모두 {3|타면} 곧바로 떠납니다. 늦게 {4|도착하는} 사람은 다음 날 저녁{5|까지} 기다려야 합니다.',
     words:[['on board','(기차에) 타고 있는']]},
    {at:'blueTicket',title:'파란 승차권',mark:{pick:'12345'},style:'ticket',color:'#265fa8',head:'One underlined word does not fit the context.',text:'The heater on this train is broken, so please dress {1|warmly}. The snow is deep tonight, so we will move more {2|quickly} than usual. Please be {3|patient} and enjoy the view. If your feet get {4|cold}, ask the conductor for a blanket. He will be happy to {5|lend} you one.',
+     ko:'밑줄 친 낱말 가운데 하나는 문맥에 맞지 않는다.\n이 열차의 난방 장치가 고장 났으니 옷을 {1|따뜻하게} 입으세요. 오늘 밤에는 눈이 깊이 쌓여서 평소보다 더 {2|빠르게} 움직이겠습니다. {3|참고 기다리며} 경치를 즐겨 주세요. 발이 {4|시리면} 승무원에게 담요를 달라고 하세요. 승무원이 기꺼이 담요를 {5|빌려줄} 것입니다.',
     words:[['heater','난방 장치'],['conductor','승무원'],['blanket','담요']]},
    {at:'greenTicket',title:'초록 승차권',mark:{pick:'12345'},style:'ticket',color:'#226a3f',head:'One sentence does not belong here.',text:'{1}The Snowflake Line is the shortest railway in the world. {2}It has only two stations, and the whole trip takes nine minutes. {3}Many of the first steam trains were built to carry coal. {4}Even so, no passenger has ever asked for a refund. {5}The view of the village at night is so lovely that people wish the ride were longer.',
+     ko:'문장 하나는 이 글에 어울리지 않는다.\n{1}눈꽃 노선은 세계에서 가장 짧은 철도입니다. {2}역이 두 개뿐이고, 처음부터 끝까지 가는 데 9분이 걸립니다. {3}초기의 증기 기관차 가운데 많은 수는 석탄을 나르려고 만들어졌습니다. {4}그런데도 환불해 달라고 한 승객은 지금까지 한 명도 없습니다. {5}밤에 보이는 마을의 경치가 무척 아름다워서, 사람들은 기차를 더 오래 타고 싶어 합니다.',
     words:[['railway','철도'],['coal','석탄'],['refund','환불']]}
   ],
   locks:[
    {at:'locker',title:'분실물 보관함',order:['greenTicket','redTicket','blueTicket'],type:'dial',len:3,colors:['#2f8a52','#d6303f','#3f7fd0'],labels:['초록','빨강','파랑'],answer:'342',
-    ask:'There is one mistake on each ticket.\nFind its number, and turn the wheel of the same color.',
+    ask:'There is one mistake on each ticket.\nFind its number, and turn the wheel of the same color.',askKo:'승차권마다 잘못된 곳이 하나씩 있다.\n그 번호를 찾아 같은 색 바퀴를 돌려 맞추자.',
     prompt:'승차권 발매기가 고장 났는지 승차권마다 잘못된 곳이 하나씩 있다.',
     near:{'234':'번호는 모두 찾았다. 다이얼 칸의 색을 보고 차례를 맞춰 보자.','243':'번호는 모두 찾았다. 다이얼 칸의 색을 보고 차례를 맞춰 보자.','324':'번호는 모두 찾았다. 다이얼 칸의 색을 보고 차례를 맞춰 보자.','423':'번호는 모두 찾았다. 다이얼 칸의 색을 보고 차례를 맞춰 보자.','432':'번호는 모두 찾았다. 다이얼 칸의 색을 보고 차례를 맞춰 보자.','312':'빨간 승차권의 1번은 맞는 표현이다. waiting이 앞의 Passengers를 꾸민다.','322':'빨간 승차권의 2번은 맞는 표현이다. which가 앞의 The train을 설명한다.','332':'빨간 승차권의 3번은 맞는 표현이다. everyone은 단수로 쓴다.','352':'빨간 승차권의 5번은 맞는 표현이다. 다음 날 저녁까지 계속 기다린다는 뜻이다.','341':'파란 승차권의 1번은 문맥에 맞는다. 난방 장치가 고장 났으니 따뜻하게 입어야 한다.','343':'파란 승차권의 3번은 문맥에 맞는다. 눈 때문에 참고 기다려 달라는 말이다.','344':'파란 승차권의 4번은 문맥에 맞는다. 발이 시리면 담요를 달라고 하면 된다.','345':'파란 승차권의 5번은 문맥에 맞는다. 승무원이 담요를 빌려준다.','142':'초록 승차권의 1번은 글이 무엇에 대한 것인지 알려 주는 문장이다.','242':'초록 승차권의 2번에 나온 역과 시간은 눈꽃 노선이 얼마나 짧은지 알려 준다.','442':'초록 승차권의 4번은 Even so로 2번 문장과 이어진다.','542':'초록 승차권의 5번은 승객들이 불평하지 않는 이유이다.'},
-    q:'GREEN: Which sentence does not belong here?\n{1}The Snowflake Line is the shortest railway in the world. {2}It has only two stations. {3}Many of the first steam trains were built to carry coal. {4}Even so, no passenger has ever asked for a refund.\n\nRED: Which part is grammatically wrong?\nAnyone who {4|arrive} late will have to wait {5|until} the next evening.\n\nBLUE: Which word does not fit the context?\nThe snow is deep tonight, so we will move more {2|quickly} than usual. Please be {3|patient}.',
+    q:'GREEN: Which sentence does not belong here?\n{1}The Snowflake Line is the shortest railway in the world. {2}It has only two stations. {3}Many of the first steam trains were built to carry coal. {4}Even so, no passenger has ever asked for a refund.\n\nRED: Which part is grammatically wrong?\nAnyone who {4|arrive} late will have to wait {5|until} the next evening.\n\nBLUE: Which word does not fit the context?\nThe snow is deep tonight, so we will move more {2|quickly} than usual. Please be {3|patient}.',qKo:'초록: 이 글에 어울리지 않는 문장은 무엇일까?\n{1}눈꽃 노선은 세계에서 가장 짧은 철도입니다. {2}역이 두 개뿐입니다. {3}초기의 증기 기관차 가운데 많은 수는 석탄을 나르려고 만들어졌습니다. {4}그런데도 환불해 달라고 한 승객은 지금까지 한 명도 없습니다.\n\n빨강: 어법에 맞지 않는 곳은 어디일까?\n늦게 {4|도착하는} 사람은 다음 날 저녁{5|까지} 기다려야 합니다.\n\n파랑: 문맥에 맞지 않는 낱말은 무엇일까?\n오늘 밤에는 눈이 깊이 쌓여서 평소보다 더 {2|빠르게} 움직이겠습니다. {3|참고 기다려} 주세요.',
     hints:['빨간 승차권에서는 동사의 모양을, 파란 승차권에서는 앞 문장과의 관계를 살펴보세요. 초록 승차권에서는 눈꽃 노선에 관한 말이 아닌 문장을 찾으면 돼요.','빨강은 who 뒤의 동사가 Anyone과 어울리는지 보세요. 파랑은 눈이 깊이 쌓이면 기차가 어떻게 움직일지 생각해 보세요. 초록은 석탄을 나르던 옛 기차 이야기가 필요한지 보세요. 다이얼의 색 순서도 확인하세요.'],
     solve:'초록: 석탄을 나르던 옛 증기 기관차 이야기는 눈꽃 노선과 상관이 없다. 3번\n빨강: Anyone은 단수라서 who 뒤에 arrives를 쓴다. 4번\n파랑: 눈이 깊이 쌓였으니 quickly가 아니라 slowly여야 한다. 2번\n다이얼 색 순서가 초록, 빨강, 파랑이라 342',
     reward:'보관함 안에서 생강 쿠키 모양 열쇠가 나왔다. 길 건너 빵집 문에 맞을 것 같다.'}
@@ -373,18 +379,21 @@ const GAME={
   intro:'생강 쿠키 냄새가 가득한 빵집. 주인은 보이지 않고 계산대 끝의 금고만 단단히 잠겨 있다.',
   clues:[
    {at:'recipe',title:'레시피 카드',mark:{order:'123456'},style:'note',text:'Gingerbread Stars\n(Oh no! The steps are out of order.)\n\n{1}When they turn golden brown, take them out and let them cool.\n{2}Roll out the cold dough and cut it into stars.\n{3}Mix butter, sugar, flour, and ginger to make a soft dough.\n{4}Lay the stars on a tray and bake them for twelve minutes.\n{5}Finally, put an almond in the center of each star.\n{6}Wrap the dough and leave it in the fridge for an hour.',
+     ko:'진저브레드 별 쿠키\n(이런! 단계의 차례가 뒤섞였다.)\n\n{1}노릇노릇해지면 꺼내서 식힌다.\n{2}차가운 반죽을 밀어서 펴고 별 모양으로 자른다.\n{3}버터, 설탕, 밀가루, 생강을 섞어 부드러운 반죽을 만든다.\n{4}별을 쟁반에 놓고 12분 동안 굽는다.\n{5}마지막으로 별마다 한가운데에 아몬드를 하나씩 올린다.\n{6}반죽을 싸서 냉장고에 한 시간 동안 넣어 둔다.',
     words:[['dough','반죽'],['roll out','밀어서 납작하게 펴다'],['tray','쟁반']]},
    {at:'order',title:'주문서',style:'note',text:'Thirty gingerbread stars, please!\n\nLast year, the almonds kept falling off while we were flying. This year, could you press them into the stars before they go into the oven?\n\nThe Sleigh Team',
+     ko:'진저브레드 별 쿠키 서른 개 부탁해요!\n\n작년에는 하늘을 나는 동안 아몬드가 자꾸 떨어졌어요. 올해는 별을 오븐에 넣기 전에 아몬드를 눌러 박아 주시겠어요?\n\n썰매 팀',
     words:[['press','눌러 박다'],['sleigh','썰매']]},
    {at:'case',title:'진열장',style:'note',text:'Dear helper,\n\nI have already made the dough and wrapped it up. It has been in the fridge since five o’clock, so it is cold enough now. The rest is up to you.\n\nThe Baker',
+     ko:'도와주는 분께\n\n반죽은 벌써 만들어서 싸 두었어요. 5시부터 냉장고에 넣어 두었으니 이제 충분히 차가워요. 나머지는 맡길게요.\n\n빵집 주인',
     note:'빈 진열장 옆에 빵집 주인이 쓴 쪽지가 세워져 있다.',words:[['be up to','~가 할 일이다']]}
   ],
   locks:[
    {at:'safe',title:'금고',type:'keypad',len:4,answer:'2541',
-    ask:'Which steps are still left for tonight’s order?\nEnter the four numbers in the order you should follow.',
+    ask:'Which steps are still left for tonight’s order?\nEnter the four numbers in the order you should follow.',askKo:'오늘 밤 주문에서 아직 남은 단계는 무엇일까?\n따라야 할 차례대로 번호 네 개를 넣자.',
     prompt:'금고 문에 노란 쪽지가 붙어 있다.',
     near:{'2415':'레시피에 적힌 대로라면 맞다. 주문서를 다시 읽어 보자.','2451':'별이 오븐에 들어가기 전에 해 달라는 부탁이 있었다.','5241':'아몬드를 누르려면 별 모양이 먼저 있어야 한다.','2514':'굽기 전에는 쿠키를 꺼내 식힐 수 없다.','3???':'이미 끝난 단계가 들어 있다. 진열장 옆 쪽지를 다시 읽어 보자.','?3??':'이미 끝난 단계가 들어 있다. 진열장 옆 쪽지를 다시 읽어 보자.','??3?':'이미 끝난 단계가 들어 있다. 진열장 옆 쪽지를 다시 읽어 보자.','???3':'이미 끝난 단계가 들어 있다. 진열장 옆 쪽지를 다시 읽어 보자.','6???':'이미 끝난 단계가 들어 있다. 진열장 옆 쪽지를 다시 읽어 보자.','?6??':'이미 끝난 단계가 들어 있다. 진열장 옆 쪽지를 다시 읽어 보자.','??6?':'이미 끝난 단계가 들어 있다. 진열장 옆 쪽지를 다시 읽어 보자.','???6':'이미 끝난 단계가 들어 있다. 진열장 옆 쪽지를 다시 읽어 보자.'},
-    q:'The dough is ready and cold. Put the four steps in order.\n{1}Take the stars out and let them cool.\n{2}Roll out the dough and cut it into stars.\n{4}Bake the stars for twelve minutes.\n{5}Press an almond into each star before it goes into the oven.',
+    q:'The dough is ready and cold. Put the four steps in order.\n{1}Take the stars out and let them cool.\n{2}Roll out the dough and cut it into stars.\n{4}Bake the stars for twelve minutes.\n{5}Press an almond into each star before it goes into the oven.',qKo:'반죽은 다 되었고 차갑다. 네 단계를 차례대로 놓아 보자.\n{1}별을 꺼내서 식힌다.\n{2}반죽을 밀어서 펴고 별 모양으로 자른다.\n{4}별을 12분 동안 굽는다.\n{5}오븐에 넣기 전에 별마다 아몬드를 눌러 박는다.',
     hints:['진열장 옆 쪽지에서 빵집 주인이 이미 해 둔 일을 찾아, 레시피 카드에서 그 단계를 빼세요. 네 단계가 남아요.','반죽을 만드는 3번과 냉장고에 넣어 두는 6번은 끝났어요. 남은 단계는 반죽을 별 모양으로 자르는 일부터 시작해요. 주문서의 부탁 때문에 아몬드를 올리는 때가 레시피와 달라져요.'],
     solve:'3번과 6번은 빵집 주인이 이미 끝냈다.\n2번: 차가운 반죽을 밀어 별 모양으로 자른다.\n5번: 주문서의 부탁대로 오븐에 넣기 전에 아몬드를 박는다.\n4번: 쟁반에 놓고 12분 동안 굽는다.\n1번: 노릇해지면 꺼내서 식힌다.\n차례대로 쓰면 2541',
     reward:'금고 안에 은빛 태엽 열쇠가 있다. 시계탑 문에 이 열쇠 모양 홈이 파여 있었다.'}
@@ -392,16 +401,19 @@ const GAME={
  {id:'tower',short:'시계탑',name:'멈춘 시계탑',scene:'tower',
   intro:'톱니바퀴가 삐걱대는 시계탑 안. 커다란 시계 뒤편에 태엽 문이 있는데, 바늘은 4시 40분에 멈춰 있다.',
   clues:[
-   {at:'memo',title:'종지기의 메모',style:'note',text:'Every night, I ring the bell an hour and a half after the last train leaves.\n\nTonight I looked only at the timetable, and I rang the bell too early. If I had looked out of the window first, I would have waited longer.'},
-   {at:'bell',title:'종에 새겨진 글',mark:{write:'시각'},style:'note',text:'Set the clock to the time when I should have rung tonight, and the door behind it will open.',note:'바늘은 5분씩 움직인다.',words:[['ring, rang, rung','(종이) 울리다, (종을) 치다']]},
-   {at:'window',title:'작은 창문',style:'board',text:'SNOW DELAY\n\nThe last train left 25 minutes later than scheduled.',note:'창밖으로 기차역 지붕 위의 전광판이 보인다. 대합실 게시판에는 시간표가 붙어 있었다.',words:[['than scheduled','예정된 것보다']]}
+   {at:'memo',title:'종지기의 메모',style:'note',text:'Every night, I ring the bell an hour and a half after the last train leaves.\n\nTonight I looked only at the timetable, and I rang the bell too early. If I had looked out of the window first, I would have waited longer.',
+     ko:'나는 밤마다 막차가 떠나고 한 시간 반이 지나면 종을 친다.\n\n오늘 밤에는 시간표만 보고 종을 너무 일찍 쳤다. 창밖을 먼저 보았더라면 더 기다렸을 것이다.'},
+   {at:'bell',title:'종에 새겨진 글',mark:{write:'시각'},style:'note',text:'Set the clock to the time when I should have rung tonight, and the door behind it will open.',
+     ko:'오늘 밤 내가 종을 쳤어야 하는 시각에 시계를 맞추면 그 뒤의 문이 열릴 것이다.',note:'바늘은 5분씩 움직인다.',words:[['ring, rang, rung','(종이) 울리다, (종을) 치다']]},
+   {at:'window',title:'작은 창문',style:'board',text:'SNOW DELAY\n\nThe last train left 25 minutes later than scheduled.',
+     ko:'눈 때문에 늦음\n\n막차가 예정보다 25분 늦게 떠났습니다.',note:'창밖으로 기차역 지붕 위의 전광판이 보인다. 대합실 게시판에는 시간표가 붙어 있었다.',words:[['than scheduled','예정된 것보다']]}
   ],
   locks:[
    {at:'clock',title:'시계 바늘',act:'시계 바늘 맞추기',type:'clock',start:'4:40',answer:'9:50',button:'바늘 고정하기',
-    ask:'What time should the bell have rung tonight?',
+    ask:'What time should the bell have rung tonight?',askKo:'오늘 밤 종은 몇 시에 울렸어야 할까?',
     prompt:'바늘을 바르게 맞추면 시계 뒤편의 태엽 문이 열린다.',
     near:{'9:25':'종지기가 오늘 실수로 종을 친 때이다. 창밖을 다시 보자.','9:00':'막차는 예정보다 일찍 떠난 것이 아니라 늦게 떠났다.','8:50':'an hour and a half가 얼마나 긴 시간인지 다시 생각해 보자.','8:20':'막차가 떠난 때이다. 종은 그 뒤에 울린다.','8:35':'6시 40분 열차는 막차가 아니다.','7:55':'막차가 떠나기로 되어 있던 때이다.'},
-    q:'The last train was scheduled for 7:55, but it left 25 minutes late.\nThe bell rings an hour and a half after the last train leaves.\nWhat time should the bell have rung?',
+    q:'The last train was scheduled for 7:55, but it left 25 minutes late.\nThe bell rings an hour and a half after the last train leaves.\nWhat time should the bell have rung?',qKo:'막차는 7시 55분에 떠날 예정이었지만 25분 늦게 떠났다.\n종은 막차가 떠나고 한 시간 반 뒤에 울린다.\n종은 몇 시에 울렸어야 할까?',
     hints:['막차의 예정 시각은 기차역 시간표에 있어요. 수첩에서 다시 볼 수 있어요. 창밖의 전광판을 읽고 막차가 실제로 몇 시에 떠났는지 먼저 구하세요.','막차는 7시 55분보다 25분 늦은 8시 20분에 떠났어요. an hour and a half는 한 시간 하고도 30분이에요.'],
     solve:'막차 예정 시각은 7시 55분\n25분 늦게 떠나서 실제로 떠난 때는 8시 20분\n종은 막차가 떠나고 1시간 30분 뒤에 울려야 하므로 9시 50분',
     reward:'철컥 소리와 함께 태엽 문이 열렸다. 문 너머 계단이 우체국 뒷문으로 이어진다.'}
@@ -409,18 +421,23 @@ const GAME={
  {id:'post',short:'우체국',name:'펭귄 우체국',scene:'post',
   intro:'펭귄 우체국장이 꾸벅꾸벅 졸고 있다. 북극행 우편함에는 알파벳 네 칸짜리 자물쇠가 걸려 있다.',
   clues:[
-   {at:'alphabet',title:'우체국 안내문',style:'note',text:'To all our customers\n\nOur old typewriter is broken. This week, it dropped one letter from every letter it typed.\n\nWhat is left is still a real English word, so a quick look will not help you. Please read each sentence for its meaning.',words:[['typewriter','타자기'],['drop','빠뜨리다']]},
-   {at:'env1',title:'편지 1',mark:{write:'빠진 글자'},style:'mail',date:'DEC\n23',text:'Dear Santa,\nYesterday I took my letter to the post office. The gentleman who is supposed to sell stamps was fast asleep again. I didn’t want to wake him up, so I just gave him a mile and left.',words:[['be supposed to','~하기로 되어 있다, ~해야 하다'],['fast asleep','깊이 잠든']]},
-   {at:'env2',title:'편지 2',mark:{write:'빠진 글자'},style:'mail',date:'DEC\n21',text:'Dear Santa,\nI stood in the square the hole evening. A gentleman whose nose is a carrot was standing right across from me, but neither of us said a word.',words:[['square','광장'],['neither of us','우리 둘 다 ~않다']]},
-   {at:'env3',title:'편지 3',mark:{write:'빠진 글자'},style:'mail',date:'DEC\n24',text:'Dear Santa,\nEvery night I climb to the top of the tower and count the lights below. I don’t need any toys this year. I just want someone to have a cat with over a cup of cocoa.',words:[['over a cup of cocoa','코코아를 한 잔 마시면서']]},
-   {at:'env4',title:'편지 4',mark:{write:'빠진 글자'},style:'mail',date:'DEC\n22',text:'Dear Santa,\nI heard a soft nose on the roof last night. It was only the neighbor who walks over our houses in the dark. I left out some milk for him, but he was gone before I could say hello.',words:[['leave out','밖에 내놓다']]}
+   {at:'alphabet',title:'우체국 안내문',style:'note',text:'To all our customers\n\nOur old typewriter is broken. This week, it dropped one letter from every letter it typed.\n\nWhat is left is still a real English word, so a quick look will not help you. Please read each sentence for its meaning.',
+     ko:'모든 손님께\n\n우리 우체국의 낡은 타자기가 고장 났습니다. 이번 주에 이 타자기는 편지를 칠 때마다 글자를 하나씩 빠뜨렸습니다.\n\n글자가 빠진 뒤에도 실제로 있는 영어 낱말이라서, 얼핏 보아서는 알 수 없습니다. 문장마다 뜻을 생각하며 읽어 주세요.',words:[['typewriter','타자기'],['drop','빠뜨리다']]},
+   {at:'env1',title:'편지 1',mark:{write:'빠진 글자'},style:'mail',date:'DEC\n23',text:'Dear Santa,\nYesterday I took my letter to the post office. The gentleman who is supposed to sell stamps was fast asleep again. I didn’t want to wake him up, so I just gave him a mile and left.',
+     ko:'산타 할아버지께\n어제 저는 편지를 들고 우체국에 갔어요. 우표를 팔아야 하는 신사가 또 깊이 잠들어 있었어요. 깨우고 싶지 않아서 그냥 그에게 1마일을 주고 나왔어요.',words:[['be supposed to','~하기로 되어 있다, ~해야 하다'],['fast asleep','깊이 잠든']]},
+   {at:'env2',title:'편지 2',mark:{write:'빠진 글자'},style:'mail',date:'DEC\n21',text:'Dear Santa,\nI stood in the square the hole evening. A gentleman whose nose is a carrot was standing right across from me, but neither of us said a word.',
+     ko:'산타 할아버지께\n저는 구멍 저녁 광장에 서 있었어요. 코가 당근인 신사가 제 바로 맞은편에 서 있었지만, 우리 둘 다 한마디도 하지 않았어요.',words:[['square','광장'],['neither of us','우리 둘 다 ~않다']]},
+   {at:'env3',title:'편지 3',mark:{write:'빠진 글자'},style:'mail',date:'DEC\n24',text:'Dear Santa,\nEvery night I climb to the top of the tower and count the lights below. I don’t need any toys this year. I just want someone to have a cat with over a cup of cocoa.',
+     ko:'산타 할아버지께\n저는 밤마다 탑 꼭대기에 올라가 아래의 불빛을 세어요. 올해는 장난감이 필요 없어요. 코코아를 한 잔 마시면서 함께 고양이를 가질 사람이 있으면 좋겠어요.',words:[['over a cup of cocoa','코코아를 한 잔 마시면서']]},
+   {at:'env4',title:'편지 4',mark:{write:'빠진 글자'},style:'mail',date:'DEC\n22',text:'Dear Santa,\nI heard a soft nose on the roof last night. It was only the neighbor who walks over our houses in the dark. I left out some milk for him, but he was gone before I could say hello.',
+     ko:'산타 할아버지께\n어젯밤 지붕 위에서 부드러운 코를 들었어요. 어두울 때 우리 집들 위를 걸어 다니는 이웃이었을 뿐이에요. 우유를 조금 내놓았지만, 제가 인사하기도 전에 가 버렸어요.',words:[['leave out','밖에 내놓다']]}
   ],
   locks:[
    {at:'mailbox',title:'북극행 우편함',type:'letters',len:4,answer:'WISH',
-    ask:'One letter is missing from each letter.\nFind the four missing letters, and enter them in the order of the dates.',
+    ask:'One letter is missing from each letter.\nFind the four missing letters, and enter them in the order of the dates.',askKo:'편지마다 글자가 하나씩 빠졌다.\n빠진 글자 네 개를 찾아 날짜 차례로 넣자.',
     prompt:'우편함 자물쇠에는 알파벳 네 칸이 있다.',
     near:{'SWHI':'편지 번호 차례로 읽었다. 소인의 날짜를 보자.','WISO':'24일 편지의 마지막 문장을 다시 읽어 보자. 코코아를 마시며 누군가와 함께 하는 일이다.'},
-    q:'One letter is missing from one word in each sentence.\nDec 21: I stood in the square the hole evening.\nDec 22: I heard a soft nose on the roof.\nDec 23: I just gave him a mile and left.\nDec 24: I want someone to have a cat with over a cup of cocoa.\nWhat word do the four missing letters make?',
+    q:'One letter is missing from one word in each sentence.\nDec 21: I stood in the square the hole evening.\nDec 22: I heard a soft nose on the roof.\nDec 23: I just gave him a mile and left.\nDec 24: I want someone to have a cat with over a cup of cocoa.\nWhat word do the four missing letters make?',qKo:'문장마다 낱말 하나에서 글자가 하나씩 빠졌다.\n12월 21일: 나는 구멍 저녁 광장에 서 있었다.\n12월 22일: 지붕 위에서 부드러운 코를 들었다.\n12월 23일: 나는 그냥 그에게 1마일을 주고 나왔다.\n12월 24일: 코코아를 한 잔 마시면서 함께 고양이를 가질 사람이 있으면 좋겠다.\n빠진 글자 네 개를 모으면 어떤 낱말이 될까?',
     hints:['편지마다 문장의 뜻을 이상하게 만드는 낱말을 하나씩 찾으세요. 22일 편지를 보면, 지붕에서 들린 것이 코(nose)일 리는 없어요.','이상한 낱말은 21일 hole, 22일 nose, 23일 mile, 24일 cat이에요. 글자를 하나씩 더 넣어서 문장에 맞는 낱말로 바꿔 보세요.'],
     solve:'21일: the hole evening은 the whole evening, 빠진 글자는 W\n22일: a soft nose는 a soft noise, 빠진 글자는 I\n23일: gave him a mile은 gave him a smile, 빠진 글자는 S\n24일: have a cat with는 have a chat with, 빠진 글자는 H\nwish는 소원이라는 뜻이다.',
     reward:'우편함 안에서 오르골 태엽과 광장 지도가 나왔다. 지도 끝에 ‘돔으로 나가는 문’이 그려져 있다.\n봉투에 쓴 글씨는 네 통이 모두 같은데, 보낸 이의 이름은 어디에도 없다.'}
@@ -429,29 +446,31 @@ const GAME={
   intro:'광장 끝, 유리 벽에 작은 문이 나 있다. 문 앞에 마을 주민 넷이 모여 있고 트리 옆에 오르골이 놓여 있다.\n유리 너머로 거인처럼 커다란 골동품 가게가 보인다.',
   clues:[
    {at:'tree',title:'트리 장식 상자',mark:[{name:'눈꽃',pick:'12345'},{name:'별',pick:'12345'}],style:'story',text:'This village is a small world under glass. {1} When someone shakes the globe, snow begins to fall, and everyone comes out and looks up at the sky. {2} But the snow soon stops, and they all go back to their own corners. {3} One of them could not stand those silent evenings. {4} So he wrote to the North Pole night after night, asking for a friend. {5} On Christmas Eve, he stopped waiting for a reply and pulled in the next person who shook the globe.',
+     ko:'이 마을은 유리 속의 작은 세상이다. {1} 누군가 스노볼을 흔들면 눈이 내리기 시작하고, 모두 밖으로 나와 하늘을 올려다본다. {2} 그러나 눈은 곧 그치고, 모두 자기 자리로 돌아간다. {3} 그 가운데 한 주민은 그 조용한 저녁을 견딜 수 없었다. {4} 그래서 그는 밤마다 북극에 편지를 써서 친구를 보내 달라고 했다. {5} 크리스마스이브에 그는 답장을 그만 기다리기로 하고, 다음에 스노볼을 흔든 사람을 안으로 끌어당겼다.\n\n눈꽃 장식: 그 몇 분 동안은 아무도 외롭지 않다.\n별 장식: 그러나 그의 편지에는 한 번도 답장이 오지 않았다.',
     list:[['눈꽃 장식','For those few minutes, nobody feels alone.'],['별 장식','His letters, however, were never answered.']],
     note:'상자 뚜껑 안쪽에 이야기가 적혀 있다. 눈꽃 장식과 별 장식에는 그 이야기에서 빠진 문장이 하나씩 적혀 있다.',words:[['corner','구석, 자기 자리'],['stand','견디다'],['reply','답장']]},
    {at:'folks',title:'주민들의 말',mark:{pick:['몽글','까망','똑딱','우표']},style:'talk',after:'musicbox',before:'주민들은 오르골만 바라볼 뿐 아무 말도 하지 않는다.',
-    list:[['The snowman','몽글','“Somebody stood across from me for hours. If he had said hello, I would have answered.”','cSnow'],['The cat','까망','“Somebody left me some milk. By the time he came out, I had already gone.”','cCat'],['The toy soldier','똑딱','“Letters? I know nothing about them. I just watch over the village from above while you are all asleep.”','cSol'],['The penguin','우표','“Somebody came to my window four nights in a row. I wish I had been awake.”','cPen']],words:[['by the time','~할 때쯤에는 이미'],['in a row','잇달아']]}
+    list:[['The snowman','몽글','“Somebody stood across from me for hours. If he had said hello, I would have answered.”','cSnow'],['The cat','까망','“Somebody left me some milk. By the time he came out, I had already gone.”','cCat'],['The toy soldier','똑딱','“Letters? I know nothing about them. I just watch over the village from above while you are all asleep.”','cSol'],['The penguin','우표','“Somebody came to my window four nights in a row. I wish I had been awake.”','cPen']],
+     ko:'눈사람 몽글: “누군가 몇 시간 동안 내 맞은편에 서 있었어. 그가 인사했더라면 나도 대답했을 거야.”\n고양이 까망: “누군가 나에게 우유를 내놓았어. 그가 밖으로 나왔을 때 나는 이미 떠난 뒤였지.”\n태엽 병정 똑딱: “편지요? 저는 편지에 대해 아무것도 모릅니다. 여러분이 모두 잠든 동안 위에서 마을을 지켜볼 뿐입니다.”\n펭귄 우표: “누군가 나흘 밤을 잇달아 내 창구에 왔어요. 그때 내가 깨어 있었으면 좋았을 텐데요.”',words:[['by the time','~할 때쯤에는 이미'],['in a row','잇달아']]}
   ],
   locks:[
    {id:'musicbox',at:'musicbox',title:'오르골',order:['tree'],type:'dial',len:2,labels:['눈꽃','별'],answer:'25',
-    ask:'Where do the two missing sentences go?\nTurn each wheel to the right number.',
+    ask:'Where do the two missing sentences go?\nTurn each wheel to the right number.',askKo:'빠진 문장 두 개는 어디에 들어가야 할까?\n바퀴를 돌려 알맞은 번호에 맞추자.',
     prompt:'오르골 바닥에 두 칸짜리 다이얼이 있다. 칸 위에 눈꽃과 별이 새겨져 있다.',
     near:{'52':'눈꽃과 별의 자리가 바뀌었다.','35':'눈꽃 문장의 those few minutes가 언제를 말하는지 생각해 보자.','15':'눈꽃 문장의 those few minutes가 언제를 말하는지 생각해 보자.','24':'별 문장의 His letters가 무엇인지 알려면 먼저 나와야 하는 말이 있다.','23':'별 문장의 His letters가 무엇인지 알려면 먼저 나와야 하는 말이 있다.'},
-    q:'When someone shakes the globe, everyone comes out and looks up at the sky. {2} But the snow soon stops, and they all go back to their own corners. {3} One of them could not stand those silent evenings. {4} So he wrote to the North Pole night after night. {5} On Christmas Eve, he stopped waiting for a reply.\n\nWhere do these sentences go?\nSNOWFLAKE: For those few minutes, nobody feels alone.\nSTAR: His letters, however, were never answered.',
+    q:'When someone shakes the globe, everyone comes out and looks up at the sky. {2} But the snow soon stops, and they all go back to their own corners. {3} One of them could not stand those silent evenings. {4} So he wrote to the North Pole night after night. {5} On Christmas Eve, he stopped waiting for a reply.\n\nWhere do these sentences go?\nSNOWFLAKE: For those few minutes, nobody feels alone.\nSTAR: His letters, however, were never answered.',qKo:'누군가 스노볼을 흔들면 모두 밖으로 나와 하늘을 올려다본다. {2} 그러나 눈은 곧 그치고, 모두 자기 자리로 돌아간다. {3} 그 가운데 한 주민은 그 조용한 저녁을 견딜 수 없었다. {4} 그래서 그는 밤마다 북극에 편지를 썼다. {5} 크리스마스이브에 그는 답장을 그만 기다리기로 했다.\n\n이 문장들은 어디에 들어가야 할까?\n눈꽃: 그 몇 분 동안은 아무도 외롭지 않다.\n별: 그러나 그의 편지에는 한 번도 답장이 오지 않았다.',
     hints:['눈꽃 문장의 those few minutes와 별 문장의 His letters가 이야기의 무엇을 가리키는지 찾아보세요.','those few minutes는 눈이 내리는 동안이에요. His letters는 그가 북극에 편지를 썼다는 말이 나온 뒤에 올 수 있어요.'],
     solve:'눈꽃: those few minutes는 눈이 내리는 동안이다. 모두 하늘을 올려다본다는 문장 뒤의 2번\n별: His letters는 그가 편지를 썼다는 문장 뒤에 온다. 5번\n다이얼은 25',
     reward:'오르골 뚜껑이 열리고 캐럴이 흘러나온다. 노래가 끝나자 주민들이 한 명씩 입을 연다. 주민들을 눌러 말을 들어 보자.'},
    {at:'door',title:'유리 문',order:['folks'],type:'choice',needs:'musicbox',needText:'오르골을 먼저 열어야 한다',answer:'the toy soldier',cooldown:15,button:'이 주민이 편지를 썼다',
     options:[{name:'the snowman',sub:'눈사람 몽글',art:'cSnow'},{name:'the cat',sub:'고양이 까망',art:'cCat'},{name:'the toy soldier',sub:'태엽 병정 똑딱',art:'cSol'},{name:'the penguin',sub:'펭귄 우표',art:'cPen'}],
-    ask:'Somebody in this village wrote the four letters to Santa and trapped you here.\nWho is it?',
+    ask:'Somebody in this village wrote the four letters to Santa and trapped you here.\nWho is it?',askKo:'이 마을에 사는 누군가가 산타에게 편지 네 통을 쓰고, 너를 이곳에 가두었다.\n누구일까?',
     prompt:'유리 문에 글씨가 떠오른다. 잘못 고르면 문이 잠시 얼어붙는다. 편지는 수첩에서 다시 읽을 수 있다.',
     near:{'the snowman':'21일 편지에서 코가 당근인 신사는 글쓴이의 맞은편에 서 있었다.','the cat':'22일 편지에서 글쓴이는 지붕 위를 걷는 이웃에게 우유를 내놓았다.','the penguin':'23일 편지에서 우표를 팔아야 하는 신사는 잠들어 있었다.'},
-    q:'The writer of the letters met a gentleman whose nose is a carrot, a neighbor who walks over the houses, and a gentleman who is supposed to sell stamps.\nEvery night, the writer climbs to the top of the tower.\nWho wrote the letters: the snowman, the cat, the toy soldier, or the penguin?',
+    q:'The writer of the letters met a gentleman whose nose is a carrot, a neighbor who walks over the houses, and a gentleman who is supposed to sell stamps.\nEvery night, the writer climbs to the top of the tower.\nWho wrote the letters: the snowman, the cat, the toy soldier, or the penguin?',qKo:'편지를 쓴 주민은 코가 당근인 신사, 집들 위를 걸어 다니는 이웃, 우표를 팔아야 하는 신사를 만났다.\n그 주민은 밤마다 탑 꼭대기에 올라간다.\n편지를 쓴 주민은 누구일까? 눈사람, 고양이, 태엽 병정, 펭귄 가운데 골라 보자.',
     hints:['편지 세 통에는 글쓴이가 만난 다른 주민이 한 명씩 나와요. whose nose is a carrot, who walks over our houses, who is supposed to sell stamps가 각각 누구인지 찾아보세요.','편지에 나온 세 주민은 글쓴이가 아니에요. 24일 편지에서 글쓴이가 밤마다 하는 일을 찾아, 같은 일을 하는 주민이 누구인지 주민들의 말에서 확인하세요.'],
     solve:'21일 편지에 나온 신사는 눈사람, 22일 편지에 나온 이웃은 고양이, 23일 편지에 나온 신사는 펭귄이다.\n24일 편지에서 글쓴이는 밤마다 탑 꼭대기에 올라간다. 위에서 마을을 지켜본다는 태엽 병정의 말과 맞는다.\n편지를 쓴 주민은 태엽 병정이다.',
-    reward:'태엽 병정 똑딱이 고개를 숙인다.\n“I’m sorry. I only wanted someone to talk to at Christmas.”\n크리스마스에 함께 이야기할 친구가 갖고 싶었다고 한다. 유리 문이 천천히 열린다.'}
+    reward:'태엽 병정 똑딱이 고개를 숙인다.\n“I’m sorry. I only wanted someone to talk to at Christmas.”\n크리스마스에 함께 이야기할 친구가 갖고 싶었다고 한다. 유리 문이 천천히 열린다.',rewardKo:'“미안해요. 크리스마스에 이야기를 나눌 사람이 있었으면 했을 뿐이에요.”'}
   ]}
  ],
  ending:'문밖으로 나서자 눈보라가 몰아쳤다. 눈을 떠 보니 골동품 가게 바닥이다. 진열장 위 스노볼 속에서 태엽 병정이 손을 흔들고, 눈사람과 고양이와 펭귄이 그 곁에 모여 있다. 멀리서 자정 종이 울리기 시작했다.'
@@ -462,6 +481,8 @@ const GAME={
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=s=>esc(s).replace(/\^(\w+)/g,'<sup>$1</sup>').replace(/\{(\d)\|([^{}]*)\}/g,'<span class="un"><i class="no gr">$1</i><u>$2</u></span>').replace(/\{(\d)\}(\S+)/g,'<span class="un"><i class="no gr">$1</i>$2</span>').replace(/\{(\d)\}/g,'<i class="no gr">$1</i>');
+/* 영어 아래의 ‘우리말로 보기’. 눌러도 시간이 더해지지 않는다. */
+const ko=t=>t?`<details class="ko" onkeydown="if(event.key==='Enter'||event.key===' ')event.stopPropagation()"><summary>우리말로 보기</summary><p class="sol">${fmt(t)}</p></details>`:'';
 const norm=s=>String(s??'').replace(/\s+/g,'').toUpperCase();
 const pad=n=>String(n).padStart(2,'0');
 const cut=s=>{s=String(s);return s.length>9?s.slice(0,8)+'…':s};
@@ -874,7 +895,7 @@ const cardOf=c=>{
  if(st==='talk')return `<div class="talk">${L.map(([n,ko,x,a])=>`<div><svg viewBox="0 0 60 80" aria-hidden="true"><use href="#${esc(a)}"/></svg><p lang="en"><b>${esc(n)} <span lang="ko">${esc(ko)}</span></b>${fmt(x)}</p></div>`).join('')}</div>`;
  return `<div class="card note" lang="en">${h}${t}</div>`;
 };
-const card=c=>mkWrap(c,cardOf(c)+(c.note?`<p class="s">${fmt(c.note)}</p>`:'')+mkBox(c)+(c.words&&c.words.length?`<div class="gl">${c.words.map(([w,m])=>`<p><b lang="en">${esc(w)}</b>${esc(m)}</p>`).join('')}</div>`:''));
+const card=c=>mkWrap(c,cardOf(c)+ko(c.ko)+(c.note?`<p class="s">${fmt(c.note)}</p>`:'')+mkBox(c)+(c.words&&c.words.length?`<div class="gl">${c.words.map(([w,m])=>`<p><b lang="en">${esc(w)}</b>${esc(m)}</p>`).join('')}</div>`:''));
 
 /* 답 체크. mark가 있는 단서 아래에 ‘내 답’ 칸이 붙는다. 여기에 누르거나 적은 답은 저장되어 ‘수첩’과 자물쇠 창에 자물쇠의 차례대로 나온다. */
 const mkRow=c=>[].concat(c.mark||[]).map(m=>{const k=['pick','many','order'].find(x=>m[x])||'write';return{k,name:m.name||'',of:k==='write'?[]:Array.from(m[k]).map(String),ph:m.write||''}});
@@ -1003,7 +1024,7 @@ const sawGuide=()=>{try{return !!localStorage.getItem(SAW)}catch(e){return false
 const nearOf=(l,val)=>(Object.entries(l.near||{}).find(([k])=>{const a=norm(k),b=norm(val);return a.length===b.length&&[...a].every((c,i)=>c==='?'||c===b[i])})||[])[1]||'';
 const openLock=l=>{
  const u=(LOCKS[l.type]||LOCKS.text)(l);
- dlg(`<p class="where">자물쇠</p><h3 id="dt">${esc(l.title)}</h3>${l.prompt?`<p class="pr">${fmt(l.prompt)}</p>`:''}${l.ask?`<p class="en" lang="en">${fmt(l.ask)}</p>`:''}${howTo(l)}${mkMine(R[S.room],l)}<div id="lk">${u.html}</div><p id="msg" role="alert"></p><div class="row tri"><button type="button" id="bh">힌트 보기</button><button type="button" id="bn">수첩 보기</button><button type="button" data-x>닫기</button></div>`,()=>{
+ dlg(`<p class="where">자물쇠</p><h3 id="dt">${esc(l.title)}</h3>${l.prompt?`<p class="pr">${fmt(l.prompt)}</p>`:''}${l.ask?`<p class="en" lang="en">${fmt(l.ask)}</p>${ko(l.askKo)}`:''}${howTo(l)}${mkMine(R[S.room],l)}<div id="lk">${u.html}</div><p id="msg" role="alert"></p><div class="row tri"><button type="button" id="bh">힌트 보기</button><button type="button" id="bn">수첩 보기</button><button type="button" data-x>닫기</button></div>`,()=>{
   let said='';
   const msg=t=>{$('msg').textContent=t};
   const freeze=()=>{const b=$('try');let t=0;const run=()=>{const left=Math.ceil(((S.cool[l.id]||0)-Date.now())/1000);if(left>0){b.disabled=true;msg(`${said?said+' ':''}문이 얼어붙었다. ${left}초 뒤에 다시 고를 수 있다.`)}else{clearInterval(t);b.disabled=u.empty?u.empty():false;msg(said)}};t=setInterval(run,250);cleanups.push(()=>clearInterval(t));run()};
@@ -1028,9 +1049,9 @@ const solved=l=>{
  const done=r.locks.every(x=>S.solved[x.id]),last=S.room===R.length-1;
  if(done&&last&&!S.end){S.end=Date.now();report()}
  save();
- dlg(`<div class="pop" aria-hidden="true">${OPEN}</div><p class="where">${esc(l.title)}</p><h3 id="dt">열렸다!</h3>${l.reward?`<p class="pr">${fmt(l.reward)}</p>`:''}${whyBox(l)}<div class="row">${done?`<button type="button" class="go" id="nx">${last?'스노볼 밖으로':esc(R[S.room+1].short||R[S.room+1].name)+'에 가 보기'}</button>`:'<button type="button" class="go" data-x>계속 살펴보기</button>'}</div>`,()=>{const nx=$('nx');if(nx)nx.onclick=next},render);
+ dlg(`<div class="pop" aria-hidden="true">${OPEN}</div><p class="where">${esc(l.title)}</p><h3 id="dt">열렸다!</h3>${l.reward?`<p class="pr">${fmt(l.reward)}</p>${ko(l.rewardKo)}`:''}${whyBox(l)}<div class="row">${done?`<button type="button" class="go" id="nx">${last?'스노볼 밖으로':esc(R[S.room+1].short||R[S.room+1].name)+'에 가 보기'}</button>`:'<button type="button" class="go" data-x>계속 살펴보기</button>'}</div>`,()=>{const nx=$('nx');if(nx)nx.onclick=next},render);
 };
-const review=l=>dlg(`<p class="where">이미 열었다</p><h3 id="dt">${esc(l.title)}</h3>${l.reward?`<p class="pr">${fmt(l.reward)}</p>`:''}${whyBox(l,1)}<button type="button" class="go" data-x>닫기</button>`);
+const review=l=>dlg(`<p class="where">이미 열었다</p><h3 id="dt">${esc(l.title)}</h3>${l.reward?`<p class="pr">${fmt(l.reward)}</p>${ko(l.rewardKo)}`:''}${whyBox(l,1)}<button type="button" class="go" data-x>닫기</button>`);
 
 const openClue=c=>{
  const first=!S.found[c.id];
@@ -1117,7 +1138,7 @@ const finish=()=>{
  const ti=(GAME.titles||[]).find(t=>one*100>=t[0]*all.length);
  $('ttl').textContent=ti?`칭호: ${ti[1]}`:'';
  $('stats').innerHTML=`<div><b>${one}/${all.length}</b>힌트 없이 한 번에</div><div><b>${Math.floor(tot/60)}:${pad(tot%60)}</b>걸린 시간</div><div><b>${total(S.hints)}</b>본 힌트</div><div><b>${total(S.wrong)}</b>틀린 답</div>`;
- $('rev').innerHTML=again.length?`<h2>다시 볼 문제 ${again.length}개</h2><p class="s">틀렸거나 힌트를 본 문제를 모았다.</p>${again.map(({r,l,w,h})=>`<article class="rv"><p class="where">${esc(r.short||r.name)}, ${esc(l.title)}</p><p class="q" lang="en">${fmt(l.q||l.ask||l.title)}</p><p class="an">정답 ${fmt([].concat(l.answer)[0])}</p>${whyBox(l)}<p class="s">${[w&&`틀린 답 ${w}번`,h&&`본 힌트 ${h}개`].filter(Boolean).join(', ')}</p></article>`).join('')}`:'<h2>다시 볼 문제 없음</h2><p class="s">모든 자물쇠를 힌트 없이 한 번에 열었다.</p>';
+ $('rev').innerHTML=again.length?`<h2>다시 볼 문제 ${again.length}개</h2><p class="s">틀렸거나 힌트를 본 문제를 모았다.</p>${again.map(({r,l,w,h})=>`<article class="rv"><p class="where">${esc(r.short||r.name)}, ${esc(l.title)}</p><p class="q" lang="en">${fmt(l.q||l.ask||l.title)}</p>${ko(l.q?l.qKo:l.askKo)}<p class="an">정답 ${fmt([].concat(l.answer)[0])}</p>${whyBox(l)}<p class="s">${[w&&`틀린 답 ${w}번`,h&&`본 힌트 ${h}개`].filter(Boolean).join(', ')}</p></article>`).join('')}`:'<h2>다시 볼 문제 없음</h2><p class="s">모든 자물쇠를 힌트 없이 한 번에 열었다.</p>';
  const d=new Date(S.end);
  $('who2').textContent=`${S.name}, ${d.getMonth()+1}월 ${d.getDate()}일 ${d.getHours()}시 ${pad(d.getMinutes())}분 탈출`;
 };
