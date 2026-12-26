@@ -129,9 +129,9 @@ body[data-step="c4"] #scene svg { touch-action: none; }
 #strip { display: flex; justify-content: center; align-items: center; gap: clamp(.2rem, 1.4vw, 1.4rem); padding: .55rem .6rem; background: var(--w6); }
 .pane { display: grid; justify-items: center; gap: .15rem; padding: .2rem .3rem; min-width: 0; flex: 0 1 5.6rem; text-align: center; font-size: .8rem; font-weight: 600; line-height: 1.25; }
 .pane svg { width: 40px; height: 44px; display: block; }
-.pane:disabled { color: #c9a3ab; }
+.pane[aria-disabled="true"] { color: #c9a3ab; cursor: default; }
 .pane.now span { color: var(--eye); }
-.pane:hover:not(:disabled) { background: var(--w5); }
+.pane:hover:not([aria-disabled="true"]) { background: var(--w5); }
 
 /* 글과 문제 */
 #panel { padding: 1.5rem 1.15rem 0; }
@@ -266,6 +266,7 @@ button.ev:hover { border-color: var(--eye); }
 .riddle { background: var(--eye); color: var(--soot); border-radius: 6px; padding: 1.2rem 1.3rem 1.35rem; }
 .riddle > * + * { margin-top: .7rem; }
 .riddle > p[lang="en"] { font-size: 1.12rem; line-height: 1.65; }
+.walk { list-style: decimal; padding-left: 1.35rem; display: grid; gap: .35rem; }
 .riddle .main { background: var(--soot); color: var(--bone); }
 .riddle .main:hover { background: var(--w7); }
 .riddle input { background: #f5fbfb; color: var(--soot); border-color: var(--soot); }
@@ -808,7 +809,8 @@ const STORY = {
     steps: [
       ['글 읽기', '밑줄이 있는 낱말을 누르면 뜻이 나옵니다. 영어 옆의 스피커 단추를 누르면 그 영어를 소리로 들을 수 있습니다. 글이 어려우면 ‘쉬운 영어’를 눌러 쉬운 문장으로 읽습니다.'],
       ['문제 풀기', '장소마다 글과 그림을 보고 문제를 풉니다. 무엇을 하라는 말인지 모르겠으면 ‘푸는 방법’을 누르세요. 문제를 풀면 증거가 ‘수첩’에 들어갑니다.'],
-      ['다음 장소로 가기', '한 장소를 끝내면 영어 수수께끼가 나옵니다. 답은 학교에 있는 장소이고, 맞히면 다음 문이 열립니다.'],
+      ['다음 장소로 가기', '한 장소의 문제를 모두 풀면 화면 아래쪽에 영어 수수께끼가 나옵니다. 답은 우리 학교에 있는 장소입니다. 그 이름을 영어로 쓰고 ‘문 열기’를 누르면 다음 장소로 갑니다. 지나온 장소는 그림 아래에 있는 장소 이름을 누르면 다시 볼 수 있습니다.'],
+      ['종이 카드 찾기', '시작 화면에서 ‘학교 곳곳에서’를 골랐을 때만 합니다. 수수께끼의 답이 되는 장소로 직접 걸어가면, 선생님이 미리 붙여 둔 종이 카드가 있습니다. 카드에 뒤섞여 적힌 글자를 바른 순서로 놓고, 그 낱말을 장소 이름 대신 씁니다. 종이 카드가 없으면 ‘카드 없이 화면에서 풀기’를 누르세요.'],
       ['해설 보기', '문제를 맞힌 뒤에 ‘해설 보기’를 누르면 어떤 답이 왜 맞고 어떤 답이 왜 틀리는지 나옵니다.'],
       ['등유와 힌트', '등불의 기름은 100에서 시작합니다. 틀린 답을 내면 10, 힌트를 보면 5가 줄어듭니다. 다 떨어지면 낱말 문제를 풀어 채웁니다. ‘푸는 방법’과 ‘해설 보기’는 몇 번을 눌러도 줄지 않습니다.'],
     ],
@@ -824,8 +826,8 @@ const STORY = {
       c5: '수기에는 들려온 소리가 어떤 소리인지 영어 낱말 세 개로 적혀 있습니다. 셋째 장의 뒷면에서 sound 앞에 있는 낱말을 찾으세요. 낱말마다 높낮이, 날카로운 정도, 빠르기 가운데 하나를 말해 줍니다. 세 가지가 모두 맞는 물결 그림을 고르고 ‘이 소리로 정하기’를 누르면 됩니다.',
       c5b: '소리가 가장 크게 나는 자리를 찾는 문제입니다. 널빤지를 누르면 소리의 크기가 막대로 나옵니다. 여러 장을 눌러 비교하고, 크게 들리는 널빤지를 ‘분필로 표시하기’로 표시하세요. 몇 장을 표시할지는 수기에 적혀 있습니다. 눌러 보기만 할 때는 등유가 줄지 않습니다.',
       end: '젊은 남자가 한 말 다섯 가지를 하나씩 반박하는 문제입니다. 남자의 영어 말을 읽고, 그 말이 거짓이라는 것을 보여 주는 증거 카드를 누르세요. 증거마다 무엇을 알아냈는지는 위쪽의 ‘수첩’에서 다시 읽을 수 있습니다.',
-      riddle: '영어 수수께끼가 말하는 장소를 맞히는 문제입니다. 답은 학교에 있는 장소입니다. I와 me 자리에 여러 장소를 넣어 보고, 모든 문장에 맞는 곳을 찾으세요. 이름은 영어로 쓰고, a나 the는 빼도 됩니다. 장소는 알겠는데 영어 이름이 떠오르지 않으면 우리말로 먼저 써 보세요. 맞는 장소이면 알려 줍니다.',
-      card: '수수께끼가 말하는 장소를 학교에서 찾아가세요. 그곳에 카드가 있고, 카드에는 글자 순서가 뒤섞인 영어 낱말과 그 뜻이 적혀 있습니다. 뜻을 읽고 글자를 바른 순서로 놓아 낱말을 쓰면 문이 열립니다.',
+      riddle: '영어 수수께끼가 말하는 장소를 맞히는 문제입니다. 답은 학교에 있는 장소입니다. I와 me 자리에 여러 장소를 넣어 보고, 모든 문장에 맞는 곳을 찾으세요. 이름은 영어로 쓰고, a나 the는 빼도 됩니다. 장소는 알겠는데 영어 이름이 떠오르지 않으면 우리말로 먼저 써 보세요. 맞는 장소이면 알려 줍니다. 영어 이름을 맞게 쓰면 다음 장소로 저절로 갑니다.',
+      card: '수수께끼의 답은 우리 학교에 있는 장소입니다. 어디인지 알겠으면 휴대폰을 들고 그 장소로 걸어가세요. 벽이나 문에 선생님이 미리 붙여 둔 종이 카드가 있습니다. 게임 화면을 눌러서는 카드를 찾을 수 없습니다. 카드에는 글자 순서가 뒤섞인 영어 낱말과 그 뜻이 적혀 있습니다. 뜻을 읽고 글자를 바른 순서로 놓아 낱말을 쓰면 다음 장소로 갑니다. 종이 카드를 붙이지 않았거나 혼자 하고 있으면 ‘카드 없이 화면에서 풀기’를 누르세요. 그러면 장소 이름만 영어로 쓰면 되고, 등유는 줄지 않습니다.',
       verdict: '정해진 답이 없는 문제입니다. 남자가 들은 소리가 무엇이었는지 생각을 하나 고르고, 그렇게 생각한 근거가 되는 문장을 고르세요. 그다음 남자의 말을 얼마나 믿을 수 있는지 영어로 두 문장 이상, 열 낱말 이상 씁니다. 글 칸 위의 영어를 누르면 문장의 첫머리가 들어갑니다.',
     },
     why: {
@@ -1482,15 +1484,17 @@ const SOUND = (() => {
   const sheet = body => `<aside class="sheet" aria-label="살펴본 것">${btn('shut', '닫기', { kind: 'x' })}${body}</aside>`;
   const about = (o, extra = '') => sheet(`<h2><span lang="en">${o.en}</span> <small>${o.ko}</small></h2><p lang="en">${gloss(o.t)}</p>${extra}`);
 
+  /* 종이 카드를 찾으러 다니는 방식의 안내 */
+  const walk = next => `<ol class="nar walk"><li>수수께끼의 답은 우리 학교에 있는 장소입니다. 어디인지 맞혀 보세요.</li><li>그 장소로 직접 걸어가 벽이나 문에 붙은 종이 카드를 찾으세요. 카드는 게임 화면에 나오지 않습니다.</li><li>종이 카드에는 영어 낱말의 글자가 뒤섞여 적혀 있습니다. 글자를 바른 순서로 놓은 낱말을 아래에 쓰면 ${to(next)} 갑니다.</li></ol>`;
   function after(k) {
-    const ev = 'e' + k[1], next = NEXT[k], r = STORY.riddles[k];
-    const go = btn('go', STORY.places.find(p => p.id === next).go, { arg: next, kind: 'main' });
+    const ev = 'e' + k[1], next = NEXT[k], r = STORY.riddles[k], spot = STORY.places.find(p => p.id === next);
+    const go = btn('go', spot.go, { arg: next, kind: 'main' });
     return `<section class="won" id="won">${nar(STORY[k].won)}${got(ev)}${why(k)}${!r ? go : S.open.includes(next)
       ? `<div class="riddle"><h2>푼 수수께끼</h2><p lang="en">${gloss(r.t)}</p><p class="fb ok">답은 <span lang="en">${r.show}</span>입니다.</p>${why('r' + k)}</div>${go}`
       : `<div class="riddle"><h2>다음 문을 여는 수수께끼</h2><p lang="en">${gloss(r.t)}</p>
-        ${S.field ? nar('답이 되는 장소를 찾아가면 카드가 있습니다. 카드의 글자를 바로 맞춰 나온 낱말을 넣으세요.') : ''}
-        <form data-form="riddle" data-arg="${k}"><label for="ans">${S.field ? '카드에서 찾은 낱말' : '답이 되는 장소를 영어로 쓰세요'}</label>
-        <div class="row"><input id="ans" class="typed" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(ui.typed)}"><button class="main">문 열기</button></div></form>${fb('r' + k)}${how(S.field ? 'card' : 'riddle')}</div>`}</section>`;
+        ${S.field ? walk(spot.ko) : nar(`수수께끼의 답은 우리 학교에 있는 장소입니다. 맞히면 ${to(spot.ko)} 갑니다.`)}
+        <form data-form="riddle" data-arg="${k}"><label for="ans">${S.field ? '종이 카드에서 찾은 낱말' : '답이 되는 장소를 영어로 쓰세요'}</label>
+        <div class="row"><input id="ans" class="typed" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(ui.typed)}"><button class="main">문 열기</button></div></form>${fb('r' + k)}${S.field ? btn('room', '카드 없이 화면에서 풀기', { arg: k, kind: 'soft' }) : ''}${how(S.field ? 'card' : 'riddle')}</div>`}</section>`;
   }
 
   /* 화면 오른쪽(작은 화면에서는 아래쪽)의 글과 문제 */
@@ -1612,7 +1616,7 @@ const SOUND = (() => {
       <div class="help aim"><h3>목적</h3><p>${esc(STORY.guide.goal)}</p></div>
       ${saved ? `<div class="again">${btn('resume', '이어 하기', { kind: 'main' })}<span>${esc(saved.team || '이름 없는 수사팀')}, ${where(saved.step)}</span></div>` : ''}
       <form data-form="start"><label for="team">팀 이름</label><input id="team" class="typed" maxlength="20" autocomplete="off" value="${esc(S.team)}">
-      <fieldset class="mode"><legend>진행 방식</legend><label class="opt"><input type="radio" name="mode" value="room"${S.field ? '' : ' checked'}><span><b>교실에서</b> <small>답을 화면에 씁니다</small></span></label><label class="opt"><input type="radio" name="mode" value="field"${S.field ? ' checked' : ''}><span><b>학교 곳곳에서</b> <small>숨긴 카드를 찾아다닙니다</small></span></label></fieldset>
+      <fieldset class="mode"><legend>진행 방식</legend><label class="opt"><input type="radio" name="mode" value="room"${S.field ? '' : ' checked'}><span><b>교실에서</b> <small>수수께끼의 답을 화면에 씁니다. 혼자 하거나 집에서 할 때도 이것을 고르세요.</small></span></label><label class="opt"><input type="radio" name="mode" value="field"${S.field ? ' checked' : ''}><span><b>학교 곳곳에서</b> <small>우리 학교를 직접 걸어 다니며, 미리 붙여 둔 종이 카드를 찾습니다. 종이 카드가 없으면 고르지 마세요.</small></span></label></fieldset>
       <button class="${saved ? 'soft' : 'main'}">${saved ? '처음부터 새로 하기' : '조사 시작하기'}</button></form>
       ${btn('guide', '게임 방법', { kind: 'soft how0' })}
       ${/teacher/.test(location.hash) ? `<div class="jump"><h2>교사용 장면 바로 가기</h2><div class="chips">${STEPS.map(s => btn('jump', where(s), { arg: s, kind: 'chip' })).join('')}</div></div>` : ''}</div>`;
@@ -1628,7 +1632,7 @@ const SOUND = (() => {
   }
   const strip = () => STORY.places.map(p => {
     const now = p.id === S.step, done = p.id === 'end' ? S.end.done : S[p.id].done, open = S.open.includes(p.id);
-    return `<button type="button" class="pane${now ? ' now' : ''}" data-act="go" data-arg="${p.id}"${open ? '' : ' disabled'}${now ? ' aria-current="step"' : ''}>${SCENES.pane(now ? 'now' : done || open ? 'done' : 'off')}<span>${p.ko}</span></button>`;
+    return `<button type="button" class="pane${now ? ' now' : ''}" data-act="${open ? 'go' : 'wait'}" data-arg="${p.id}"${open ? '' : ' aria-disabled="true"'}${now ? ' aria-current="step"' : ''}>${SCENES.pane(now ? 'now' : done || open ? 'done' : 'off')}<span>${p.ko}</span></button>`;
   }).join('');
 
   /* 다시 그리기. 누르던 요소와 스크롤 자리를 그대로 둡니다. */
@@ -1711,6 +1715,8 @@ const SOUND = (() => {
   }
 
   /* 수수께끼의 답을 고릅니다. 앞뒤에 붙인 관사와 전치사는 봐줍니다. */
+  /* 앞말의 받침에 맞추어 로나 으로를 붙입니다. */
+  const to = w => { const end = (w.charCodeAt(w.length - 1) - 0xac00) % 28; return w + (end && end !== 8 ? '으로' : '로'); };
   const SKIP = new Set('the a an in at to go our my your it is its this i am are you school of'.split(' '));
   const norm = t => (t.toLowerCase().replace(/[’'`]/g, '').match(/[a-z]+|[가-힣]+/g) || []).filter(w => !SKIP.has(w)).join('');
   function far(a, b) {
@@ -1737,8 +1743,8 @@ const SOUND = (() => {
         S.open.push(NEXT[k]);
         return go(NEXT[k]);
       }
-      if (ko) return soft(id, S.field ? '맞는 장소입니다. 그곳에 가서 카드를 찾으세요.' : '맞는 장소입니다. 영어로 써 보세요.');
-      if (S.field && isPlace) return soft(id, '맞는 장소입니다. 그곳에 가서 카드를 찾으세요.');
+      if (S.field && (ko || isPlace)) return right(id, `맞는 장소입니다. 이제 우리 학교 ${to(r.ko)} 걸어가 종이 카드를 찾으세요. 종이 카드가 없으면 아래의 ‘카드 없이 화면에서 풀기’를 누르세요.`);
+      if (ko) return soft(id, '맞는 장소입니다. 영어로 써 보세요.');
       const near = S.field ? far(a, r.word.toLowerCase()) <= 2 : a.length > 3 && r.ans.some(x => far(a, x) <= 2);
       if (near) return soft(id, '거의 맞았습니다. 철자를 다시 확인하세요.');
       wrong(id, '답이 아닙니다. 수수께끼를 다시 읽어 보세요.');
@@ -1770,6 +1776,26 @@ const SOUND = (() => {
     resume() { S = saved; saved = null; go(S.step); },
     jump(step) { S = skip(step); saved = null; go(step); },
     shut() { ui.look = ''; draw(); },
+    /* 종이 카드가 없을 때 장소 이름만 영어로 쓰는 방식으로 바꿉니다. 등유는 줄지 않습니다.
+       칸에 이미 맞는 장소를 써 두었으면 곧바로 다음 장소로 갑니다. */
+    room(k) {
+      const text = '이제 답이 되는 장소를 영어로 쓰면 됩니다. 종이 카드는 찾지 않아도 됩니다.';
+      S.field = false;
+      ui.typed = $('#ans').value;
+      if (STORY.riddles[k].ans.includes(norm(ui.typed))) return FORM.riddle(null, k);
+      ui.fb = { id: 'r' + k, text, ok: true };
+      SOUND.play('tap');
+      tell(text);
+      draw();
+      $('#ans').focus({ preventScroll: true });
+    },
+    /* 아직 잠긴 장소를 누르면 무엇을 해야 열리는지 알려 줍니다. */
+    wait(_, el) {
+      const now = STORY.places.filter(p => S.open.includes(p.id)).pop(), next = now && STORY.places.find(p => p.id === NEXT[now.id]);
+      const t = `아직 잠겨 있습니다. ${now ? `${now.ko}의 문제를 모두 풀${STORY.riddles[now.id] ? '고 영어 수수께끼를 맞히' : ''}면 ${to(next.ko)} 갑니다.` : '지금 화면의 글을 읽고 문제를 풀면 장소가 하나씩 열립니다.'}`;
+      SOUND.play('tap');
+      bubble(el, `<span>${t}</span>`, t);
+    },
     word(w, el) {
       const line = el.closest('.ln');
       if (line && !line.classList.contains('on')) choose(+line.dataset.arg);
@@ -1912,17 +1938,18 @@ const SOUND = (() => {
     if (b) { b.disabled = !k.motive; b.parentElement.classList.add('live'); }
   }
 
-  /* 낱말 뜻 */
-  function showWord(el, w, ko) {
+  /* 누른 자리 옆에 잠깐 나오는 글. 낱말 뜻과 잠긴 장소 안내에 씁니다. */
+  const showWord = (el, w, ko) => bubble(el, `<b lang="en">${esc(w)}</b><span>${esc(ko)}</span>`, `${w}, ${ko}`);
+  function bubble(el, html, text) {
     const pop = $('#pop'), r = el.getBoundingClientRect();
     (el.closest('dialog') || document.body).append(pop);
-    pop.innerHTML = `<b lang="en">${esc(w)}</b><span>${esc(ko)}</span>`;
+    pop.innerHTML = html;
     pop.hidden = false;
     window.EARS?.scan(pop);
     const p = pop.getBoundingClientRect(), x = Math.min(Math.max(8, r.left + r.width / 2 - p.width / 2), innerWidth - p.width - 8), up = r.bottom + p.height + 14 > innerHeight;
     pop.style.left = `${x}px`;
     pop.style.top = `${up ? r.top - p.height - 8 : r.bottom + 8}px`;
-    tell(`${w}, ${ko}`);
+    tell(text);
   }
   const hush = () => { $('#pop').hidden = true; };
 

@@ -159,6 +159,43 @@ button.ear.ear[aria-pressed=true]{background:#ffd45e;color:#1d1a16}
 #rt .ear.ear.ear{width:26px;height:26px;margin:-3px 0 -3px 3px}
 #rt .ear.ear.ear svg{width:17px;height:17px}
 .v{display:contents}
+/* 답 체크. 단서 아래의 ‘내 답’ 칸(.mk)과 답 모음(.mine). */
+.mk,.mine{--m0:var(--deep);--m1:var(--panel);--m2:var(--snow);--m3:var(--gold);--m4:#1b2326;--m5:var(--gold);--m6:var(--line)}
+.mk{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;background:var(--m0);color:var(--m2);border-radius:12px;padding:12px 14px 14px}
+.mk-t,.mk-w{grid-column:1/-1}
+.mk-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-2 .mk-w{grid-column:auto}
+.mk-t{font-size:15px;font-weight:700;line-height:1.4;color:var(--m5)}
+.mk-t b{color:var(--m2);font-size:16px;margin-left:4px}.mk-t b:empty{display:none}
+.mk-t small{font-size:14px;font-weight:400;color:var(--dim);margin-left:4px}
+.mk-t.mk-on small{display:none}
+.mk-r{display:contents}
+.mk-r>span,.mk-w>span{font-size:15px;font-weight:600}
+.mk-r>div{grid-column:2;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.mk-r button{min-height:46px;min-width:0;padding:0 4px;border-radius:99px;border:1.5px solid var(--m6);background:var(--m1);color:var(--m2);font-size:17px}
+.mk-r>div:first-child,.mk-n>span,.mk-n>div{grid-column:1/-1}
+.mk-n button{border-radius:12px;font-size:16px}
+.mk-r button[data-n]::before{content:attr(data-n);display:inline-block;min-width:1.5em;margin-right:7px;border-radius:99px;background:var(--m4);color:var(--m3);font-size:.85em;line-height:1.5}
+.mk-r button[aria-pressed=true]{background:var(--m3);border-color:var(--m3);color:var(--m4)}
+.mk-w{display:grid;gap:4px}
+.mk-w input{min-height:46px;padding:0 12px}
+[data-mk] .un{cursor:pointer}
+.un.mk-on{background:var(--gold);color:#1b2326;border-radius:6px;box-shadow:0 0 0 3px var(--gold)}
+.un.mk-on .no{background:#1b2326;color:#fff}
+.mine{display:flex;flex-wrap:wrap;gap:8px;color:var(--m2)}
+.mine>strong{flex:0 0 100%;font-size:15px;line-height:1.4;color:var(--m5)}
+.mine>div{flex:1 1 68px;min-width:0;background:var(--m0);border-top:5px solid var(--c,var(--m6));border-radius:10px;padding:7px 6px 8px;text-align:center}
+.mine span{display:block;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.mine b{display:block;font-size:20px;line-height:1.35;overflow-wrap:anywhere}
+.mine .mine-w{flex-basis:100%}.mine .mine-w b{font-size:17px}
+.mine .mine-0 b{color:var(--dim)}
+.mine-l{align-items:center;gap:6px}
+.mine-l>strong{flex:0 0 auto;margin-right:2px}
+.mine-l>div,.mine-l>.mine-w{flex:0 1 auto;display:flex;align-items:baseline;gap:7px;border-top:0;border-left:5px solid var(--c,var(--m6));border-radius:8px;padding:4px 10px;text-align:left}
+.mine-l b,.mine-l .mine-w b{font-size:17px}.mine-l span{flex:0 0 auto}
+@media (max-width:350px){.mk{padding-inline:10px}.mk-r>div{gap:6px 4px}.mk-r>span,.mk-r>div{grid-column:1/-1}}
+.tri>button{flex:1 1 84px;padding-inline:6px}
+.stick{--b:max(16px,env(safe-area-inset-bottom));position:sticky;bottom:calc(-1*var(--b));background:var(--bg);padding:10px 0 var(--b);margin-bottom:calc(-1*var(--b))}
+.stick>.go{flex:2 1 170px}.stick>[data-x]{flex:1 1 80px}
 </style>
 </head>
 <body>
@@ -233,8 +270,11 @@ button.ear.ear[aria-pressed=true]{background:#ffd45e;color:#1d1a16}
    scene: 장소 그림 이름(station, bakery, tower, post, dome). 없는 이름을 쓰면 쪽지와 상자가 놓인 기본 방이 그려진다.
    clues: 장면에서 눌러 보는 단서. at은 그림 속 물건 이름이다.
      style은 note(쪽지), board(게시판), ticket(승차권, color 함께), env(편지, date 함께), alpha(알파벳 표) 중 하나.
+     mark: 단서 아래에 붙는 ‘내 답’ 칸. {pick:'12345'}는 번호 하나 고르기, {many:'123456'}은 여러 개 고르기, {order:'123456'}은 차례대로 누르기, {write:'빠진 글자'}는 직접 적기.
+       누를 말이 두 글자가 넘으면 {pick:['몽글','까망']}처럼 쓴다. name은 칸의 이름이고, 칸이 여러 개이면 [{name:'눈꽃',pick:'12345'},{name:'별',pick:'12345'}]처럼 쓴다. 비우면 칸이 나오지 않는다.
      after: 이 자물쇠를 연 뒤에야 볼 수 있는 단서. before는 그 전에 누르면 나오는 말.
    locks: 자물쇠. type은 dial(다이얼), keypad(숫자 키패드), letters(알파벳 키패드), clock(시계 바늘), choice(고르기), text(직접 입력).
+     order: 이 자물쇠에 쓰는 단서의 at을 자물쇠의 차례대로 쓴 목록. 단서와 체크한 답이 ‘수첩’에 이 차례로 나온다. 비우면 clues에 쓴 차례로 나온다.
      answer: 정답. 여러 답을 받으려면 ['답1', '답2']처럼 쓴다. 띄어쓰기와 대소문자는 구분하지 않는다.
      act: 자물쇠 버튼에 쓸 말. needs: 먼저 열어야 하는 자물쇠. cooldown: 틀리면 다시 고를 수 없는 시간(초).
      q: 탈출 화면의 ‘다시 볼 문제’에 나올 문제 글. 단서를 다시 보지 않아도 풀 수 있게 쓴다. 비우면 prompt가 나온다.
@@ -256,6 +296,7 @@ const GAME={
   goal:'스노볼 속 마을에 갇혔어요. 자정이 되기 전에, 그러니까 30분 안에 마을 다섯 곳의 자물쇠 6개를 모두 열고 밖으로 나가는 게임이에요.',
   steps:[
    ['단서 찾기','그림에서 반짝이는 곳을 누르면 단서가 열려요. 한 번 본 단서는 ‘수첩’에서 다시 볼 수 있어요. 영어가 나오는 글 끝의 스피커 단추를 누르면 영어를 소리로 들을 수 있어요.'],
+   ['답 체크','계산한 값을 단서 아래의 ‘내 답’에 체크하거나 적어 두세요. 체크한 답은 ‘수첩’과 자물쇠 창에 자물쇠 칸과 같은 순서로 나와요.'],
    ['문제 확인','그림 아래의 큰 단추를 누르면 자물쇠가 나와요. 무엇을 구해야 하는지 모르겠으면 ‘푸는 방법’을 눌러 보세요.'],
    ['답 넣기','단서에 나온 식을 종이에 계산해서 답을 넣어요. 맞힌 뒤에 ‘해설 보기’를 누르면 정답인 이유와 오답인 이유를 볼 수 있어요. 그 장소의 자물쇠를 모두 열면 다음 장소로 가요.'],
    ['힌트와 시간','‘힌트’는 하나 볼 때마다 걸린 시간에 1분이 더해져요. ‘푸는 방법’은 몇 번을 봐도 더해지지 않아요. 정해진 시간이 지나도 끝까지 풀 수 있어요.']],
@@ -286,12 +327,12 @@ const GAME={
   intro:'눈이 무릎까지 쌓인 기차역 대합실. 막차는 이미 떠났고 난로만 혼자 타고 있다. 분실물 보관함에 색깔 다이얼 자물쇠가 걸려 있다.\n\n반짝이는 물건을 눌러 단서를 모아 보자.',
   clues:[
    {at:'timetable',title:'출발 시간표',style:'board',text:'눈꽃 광장행   5:10 PM\n눈꽃 광장행   6:30 PM\n눈꽃 광장행   7:50 PM  막차\n\n오늘 운행은 모두 끝났습니다.'},
-   {at:'redTicket',title:'빨간 승차권',style:'ticket',color:'#c8252f',text:'좌석 번호\n(−2) − (−5) × 2'},
-   {at:'blueTicket',title:'파란 승차권',style:'ticket',color:'#2f6fc0',text:'열차 번호는 방정식\n2(x − 1) = x + 3\n의 해'},
-   {at:'greenTicket',title:'초록 승차권',style:'ticket',color:'#2a7d4b',text:'360 = 2^a × 3^b × 5^c 일 때\n승강장 번호 = a + b + c'}
+   {at:'redTicket',title:'빨간 승차권',mark:{pick:'0123456789'},style:'ticket',color:'#c8252f',text:'좌석 번호\n(−2) − (−5) × 2'},
+   {at:'blueTicket',title:'파란 승차권',mark:{pick:'0123456789'},style:'ticket',color:'#2f6fc0',text:'열차 번호는 방정식\n2(x − 1) = x + 3\n의 해'},
+   {at:'greenTicket',title:'초록 승차권',mark:{pick:'0123456789'},style:'ticket',color:'#2a7d4b',text:'360 = 2^a × 3^b × 5^c 일 때\n승강장 번호 = a + b + c'}
   ],
   locks:[
-   {at:'locker',title:'분실물 보관함',type:'dial',len:3,colors:['#2f8a52','#d6303f','#3f7fd0'],labels:['초록','빨강','파랑'],answer:'685',
+   {at:'locker',title:'분실물 보관함',order:['greenTicket','redTicket','blueTicket'],type:'dial',len:3,colors:['#2f8a52','#d6303f','#3f7fd0'],labels:['초록','빨강','파랑'],answer:'685',
     q:'초록: 360 = 2^a × 3^b × 5^c 일 때 a + b + c\n빨강: (−2) − (−5) × 2\n파랑: 2(x − 1) = x + 3 의 해\n초록, 빨강, 파랑 순서로 쓴 세 자리 수는?',
     prompt:'다이얼 세 칸에 색이 칠해져 있다. 같은 색 승차권에서 나온 숫자를 넣어 보자.',
     hints:['승차권은 벤치 위, 바닥, 여행 가방 틈에 한 장씩 있어요.','빨강은 8, 파랑은 5입니다. 초록은 360을 2, 3, 5로 계속 나눠 지수를 세어 보세요. 다이얼의 색 순서도 확인하세요.'],
@@ -301,7 +342,7 @@ const GAME={
  {id:'bakery',short:'빵집',name:'진저브레드 빵집',scene:'bakery',
   intro:'생강 쿠키 냄새가 가득한 빵집. 주인은 보이지 않고 계산대 끝의 금고만 단단히 잠겨 있다.',
   clues:[
-   {at:'recipe',title:'레시피 카드',style:'note',text:'진저쿠키 8개 분량\n\n밀가루 200g\n설탕 60g\n생강가루 한 숟가락'},
+   {at:'recipe',title:'레시피 카드',mark:[{name:'밀가루(g)',write:''},{name:'설탕(g)',write:''}],style:'note',text:'진저쿠키 8개 분량\n\n밀가루 200g\n설탕 60g\n생강가루 한 숟가락'},
    {at:'order',title:'주문서',style:'note',text:'썰매팀 간식용\n진저쿠키 36개\n\n자정 전까지 꼭 부탁해요.'},
    {at:'case',title:'진열장',style:'note',text:'진열장에 다 구운 진저쿠키 4개가 놓여 있다.\n옆에 ‘썰매팀 주문분’이라는 쪽지가 꽂혀 있다.'}
   ],
@@ -316,8 +357,8 @@ const GAME={
  {id:'tower',short:'시계탑',name:'멈춘 시계탑',scene:'tower',
   intro:'톱니바퀴가 삐걱대는 시계탑 안. 커다란 시계 뒤편에 태엽 문이 있는데, 바늘은 4시 40분에 멈춰 있다.',
   clues:[
-   {at:'memo',title:'종지기의 메모',style:'note',text:'알림 종은 기차역 막차가 떠나고 x분 뒤에 친다.\n\nx는 방정식 5x − 120 = 3x + 150 의 해'},
-   {at:'bell',title:'종에 새겨진 글',style:'note',text:'멈춘 시계 바늘을 알림 종 시각에 맞추면 태엽 문이 열린다.\n바늘은 5분씩 움직인다.'},
+   {at:'memo',title:'종지기의 메모',mark:{name:'x',write:''},style:'note',text:'알림 종은 기차역 막차가 떠나고 x분 뒤에 친다.\n\nx는 방정식 5x − 120 = 3x + 150 의 해'},
+   {at:'bell',title:'종에 새겨진 글',mark:{write:'시각'},style:'note',text:'멈춘 시계 바늘을 알림 종 시각에 맞추면 태엽 문이 열린다.\n바늘은 5분씩 움직인다.'},
    {at:'window',title:'작은 창문',style:'note',text:'창밖으로 기차역 지붕이 보인다.\n대합실 게시판에 시간표가 붙어 있었던 것 같다.'}
   ],
   locks:[
@@ -332,10 +373,10 @@ const GAME={
   intro:'펭귄 우체국장이 꾸벅꾸벅 졸고 있다. 북극행 우편함에는 알파벳 네 칸짜리 자물쇠가 걸려 있다.',
   clues:[
    {at:'alphabet',title:'우체국 암호표',style:'alpha',text:'우표에 적힌 식의 값은 이 표를 보고 알파벳으로 바꾼다.'},
-   {at:'env1',title:'편지 1',style:'env',date:'12월 23일',text:'(−1)^3 + 6'},
-   {at:'env2',title:'편지 2',style:'env',date:'12월 21일',text:'(−3) × (−4) + 2'},
-   {at:'env3',title:'편지 3',style:'env',date:'12월 24일',text:'48 ÷ (−4) × (−1)'},
-   {at:'env4',title:'편지 4',style:'env',date:'12월 22일',text:'3^2 + 6'}
+   {at:'env1',title:'편지 1',mark:{write:'값이나 글자'},style:'env',date:'12월 23일',text:'(−1)^3 + 6'},
+   {at:'env2',title:'편지 2',mark:{write:'값이나 글자'},style:'env',date:'12월 21일',text:'(−3) × (−4) + 2'},
+   {at:'env3',title:'편지 3',mark:{write:'값이나 글자'},style:'env',date:'12월 24일',text:'48 ÷ (−4) × (−1)'},
+   {at:'env4',title:'편지 4',mark:{write:'값이나 글자'},style:'env',date:'12월 22일',text:'3^2 + 6'}
   ],
   locks:[
    {at:'mailbox',title:'북극행 우편함',type:'letters',len:4,answer:'NOEL',
@@ -348,18 +389,18 @@ const GAME={
  {id:'dome',short:'유리 돔',name:'유리 돔 끝',scene:'dome',
   intro:'광장 끝, 유리 벽에 작은 문이 나 있다. 문 앞에 마을 주민 넷이 모여 있고 트리 옆에 오르골이 놓여 있다.\n유리 너머로 거인처럼 커다란 골동품 가게가 보인다.',
   clues:[
-   {at:'tree',title:'트리 장식 상자',style:'note',text:'광장 트리에 눈꽃 장식과 별 장식을 모두 15개 달았다.\n눈꽃 장식은 하나에 2g, 별 장식은 하나에 5g.\n달린 장식의 무게를 다 더하면 51g.'},
-   {at:'folks',title:'주민들의 말',style:'note',after:'musicbox',before:'주민들은 오르골만 바라볼 뿐 아무 말도 하지 않는다.',
+   {at:'tree',title:'트리 장식 상자',mark:[{name:'눈꽃 수',write:''},{name:'별 수',write:''}],style:'note',text:'광장 트리에 눈꽃 장식과 별 장식을 모두 15개 달았다.\n눈꽃 장식은 하나에 2g, 별 장식은 하나에 5g.\n달린 장식의 무게를 다 더하면 51g.'},
+   {at:'folks',title:'주민들의 말',mark:{pick:['몽글','까망','똑딱','우표']},style:'note',after:'musicbox',before:'주민들은 오르골만 바라볼 뿐 아무 말도 하지 않는다.',
     text:'눈사람 몽글: 너를 가둔 건 까망이야.\n고양이 까망: 나는 범인이 아니야.\n태엽 병정 똑딱: 범인은 몽글이가 아니야.\n펭귄 우표: 까망이 하는 말은 거짓말이야.\n\n넷 가운데 거짓말을 하는 주민은 딱 한 명이다.'}
   ],
   locks:[
-   {id:'musicbox',at:'musicbox',title:'오르골',type:'dial',len:2,labels:['눈꽃','별'],answer:'87',
+   {id:'musicbox',at:'musicbox',title:'오르골',order:['tree'],type:'dial',len:2,labels:['눈꽃','별'],answer:'87',
     q:'하나에 2g인 눈꽃 장식과 5g인 별 장식을 모두 15개 달았더니 무게가 51g이었다. 눈꽃 수와 별 수를 차례로 쓰면?',
     prompt:'오르골 바닥에 두 칸짜리 다이얼이 있다. 칸 위에 ‘눈꽃 수’, ‘별 수’라고 새겨져 있다.',
     hints:['눈꽃 장식을 x개, 별 장식을 y개라고 하면 x + y = 15 입니다. 무게로 식을 하나 더 세워 보세요.','2x + 5y = 51 입니다. 첫 식에 2를 곱한 다음 두 식을 빼 보세요.'],
     solve:'x + y = 15, 2x + 5y = 51\n첫 식에 2를 곱하면 2x + 2y = 30\n두 식을 빼면 3y = 21, y = 7, x = 8\n다이얼은 87',
     reward:'오르골 뚜껑이 열리고 캐럴이 흘러나온다. 노래가 끝나자 주민들이 한 명씩 입을 연다. 주민들을 눌러 말을 들어 보자.'},
-   {at:'door',title:'유리 문',type:'choice',needs:'musicbox',needText:'오르골을 먼저 열어야 한다',answer:'까망',cooldown:15,button:'이 주민이 범인이다',
+   {at:'door',title:'유리 문',order:['folks'],type:'choice',needs:'musicbox',needText:'오르골을 먼저 열어야 한다',answer:'까망',cooldown:15,button:'이 주민이 범인이다',
     options:[{name:'몽글',sub:'눈사람',art:'cSnow'},{name:'까망',sub:'고양이',art:'cCat'},{name:'똑딱',sub:'태엽 병정',art:'cSol'},{name:'우표',sub:'펭귄 우체국장',art:'cPen'}],
     q:'눈사람 몽글: 너를 가둔 건 까망이야.\n고양이 까망: 나는 범인이 아니야.\n태엽 병정 똑딱: 범인은 몽글이가 아니야.\n펭귄 우표: 까망이 하는 말은 거짓말이야.\n넷 가운데 거짓말을 하는 주민이 딱 한 명일 때, 범인은?',
     prompt:'유리 문에 글씨가 떠오른다.\n“너를 이곳에 가둔 주민의 이름을 골라라. 틀리면 문이 잠시 얼어붙는다.”',
@@ -384,6 +425,8 @@ const R=GAME.rooms;
 R.forEach(r=>{
  r.clues=(r.clues||[]).map((c,i)=>({...c,at:c.at||'c'+i,id:c.id||r.id+'.'+(c.at||'c'+i)}));
  r.locks=(r.locks||[]).map((l,i)=>({...l,at:l.at||'l'+i,id:l.id||r.id+'.'+(l.at||'l'+i)}));
+ const o=r.locks.flatMap(l=>l.order||[]),n=c=>o.includes(c.at)?o.indexOf(c.at):o.length;
+ r.clues.sort((a,b)=>n(a)-n(b));
 });
 const LOCK_N=R.reduce((a,r)=>a+r.locks.length,0);
 $('meta').textContent=`장소 ${R.length}곳, 자물쇠 ${LOCK_N}개, ${GAME.minutes}분 안에 탈출하기. 중학교 1~2학년 수학과 논리 문제.`;
@@ -776,7 +819,7 @@ const snow=root=>root.querySelectorAll('[data-snow]').forEach(g=>{
 });
 
 /* 단서 카드 */
-const card=c=>{
+const cardOf=c=>{
  const st=c.style||'note';
  if(st==='ticket')return `<div class="card ticket" style="--c:${esc(c.color||'#c8252f')}">${fmt(c.text)}</div>`;
  if(st==='board')return `<div class="card board">${fmt(c.text)}</div>`;
@@ -784,15 +827,75 @@ const card=c=>{
  if(st==='alpha')return `<div class="card alpha">${fmt(c.text)}<div class="ag">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((a,i)=>`<span><b>${a}</b>${i+1}</span>`).join('')}</div></div>`;
  return `<div class="card note">${fmt(c.text)}</div>`;
 };
+const card=c=>mkWrap(c,cardOf(c)+mkBox(c));
+
+/* 답 체크. mark가 있는 단서 아래에 ‘내 답’ 칸이 붙는다. 여기에 누르거나 적은 답은 저장되어 ‘수첩’과 자물쇠 창에 자물쇠의 차례대로 나온다. */
+const mkRow=c=>[].concat(c.mark||[]).map(m=>{const k=['pick','many','order'].find(x=>m[x])||'write';return{k,name:m.name||'',of:k==='write'?[]:Array.from(m[k]).map(String),ph:m.write||''}});
+const mkGot=c=>((S&&S.mark)||{})[c.id]||[];
+const mkHas=(v,x)=>Array.isArray(v)?v.includes(x):v===x;
+const mkSay=(m,v)=>!v||!v.length?'':!Array.isArray(v)?v:m.k==='many'?v.join(', '):m.of.some(x=>x.length>1)?v.map((x,i)=>`${i+1} ${x}`.replace(/ /g,'\u00a0')).join(', '):v.join(' → ');
+const mkTip={pick:'누르면 ‘수첩’에 적혀요',many:'누르면 ‘수첩’에 적혀요',order:'차례대로 누르세요. 다시 누르면 빠져요',write:'적으면 ‘수첩’에 남아요'};
+const mkLong=m=>m.of.some(x=>x.length>2);
+const mkBox=c=>{
+ const rs=mkRow(c),got=mkGot(c),one=rs.length===1;if(!rs.length)return'';
+ const tag=m=>!one&&m.name?`<span>${esc(m.name)}</span>`:'';
+ const row=(m,i)=>m.k==='write'
+  ?`<label class="mk-w">${tag(m)}<input data-mi="${i}" value="${esc(got[i]||'')}" placeholder="${esc(m.ph)}" aria-label="${esc(m.name||m.ph||'내 답')}" maxlength="24" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>`
+  :`<div class="mk-r${mkLong(m)?' mk-n':''}" role="group" aria-label="${esc(m.name||'내 답')}">${tag(m)}<div style="--n:${mkLong(m)?2:m.of.length>6?5:m.of.length}">${m.of.map(x=>`<button type="button" data-mi="${i}" data-mv="${esc(x)}" aria-pressed="${mkHas(got[i],x)}">${esc(x)}</button>`).join('')}</div></div>`;
+ return `<div class="mk${rs.length>1&&rs[0].k==='write'?' mk-2':''}"><div class="mk-t">내 답${one&&rs[0].name?` <b>${esc(rs[0].name)}</b>`:''} <b data-ms></b> <small>${mkTip[rs[0].k]}</small></div>${rs.map(row).join('')}</div>`;
+};
+/* 단서 하나를 감싼다. 글 속의 번호를 눌러도 체크된다. */
+const mkWrap=(c,h)=>c.mark?`<div class="v" data-mk="${esc(c.id)}">${h}</div>`:h;
+/* 답 모음. 칸의 색과 이름은 order와 colors의 수가 같은 다이얼에서 가져온다. */
+const mkCells=(r,l)=>r.clues.filter(c=>c.mark&&S.found[c.id]&&(!l||!l.order||l.order.includes(c.at))).flatMap(c=>{
+ const k=l||r.locks.find(x=>(x.order||[]).includes(c.at))||{},o=k.order||[],j=(k.colors||[]).length===o.length?o.indexOf(c.at):-1;
+ return mkRow(c).map((m,i)=>({t:j<0?m.name||c.title:(k.labels||[])[j]||c.title,c:j<0?'':k.colors[j],v:mkSay(m,mkGot(c)[i])}));
+});
+const mkList=a=>'<strong>내 답</strong>'+a.map(x=>`<div class="${x.v.length>9?'mine-w':x.v?'':'mine-0'}"${x.c?` style="--c:${esc(x.c)}"`:''}><span>${esc(x.t)}</span><b>${esc(x.v||'?')}</b></div>`).join('');
+const mkMine=(r,l)=>{const a=mkCells(r,l);return a.length&&(a.some(x=>x.v)||!l&&r.locks.some(x=>!S.solved[x.id]))?`<div class="mine${l?' mine-l':''}" data-mr="${R.indexOf(r)}">${mkList(a)}</div>`:''};
+const mkPaint=()=>{
+ $('box').querySelectorAll('[data-mk]').forEach(w=>{
+  const c=R.flatMap(r=>r.clues).find(x=>x.id===w.dataset.mk);if(!c)return;
+  const rs=mkRow(c),got=mkGot(c),one=rs.length===1&&rs[0].k!=='write';
+  w.querySelectorAll('[data-mv]').forEach(b=>{
+   const m=rs[b.dataset.mi],v=got[b.dataset.mi],x=b.dataset.mv;
+   b.setAttribute('aria-pressed',String(mkHas(v,x)));
+   /* 말을 차례대로 누르면 단추에 몇째인지 나온다. */
+   if(m.k==='order'&&mkLong(m)){if(mkHas(v,x))b.dataset.n=v.indexOf(x)+1;else delete b.dataset.n}
+  });
+  if(one)w.querySelectorAll('.un').forEach(u=>u.classList.toggle('mk-on',mkHas(got[0],u.querySelector('.no').textContent)));
+  const s=w.querySelector('[data-ms]'),any=got.some(v=>v&&v.length);
+  if(s){s.textContent=rs[0].k==='order'&&!mkLong(rs[0])?mkSay(rs[0],got[0]):'';s.parentNode.classList.toggle('mk-on',any)}
+ });
+};
+const mkPut=(w,i,f)=>{
+ const m=S.mark||(S.mark={}),k=w.dataset.mk,a=m[k]||(m[k]=[]);
+ a[i]=f(a[i]);save();mkPaint();
+ $('box').querySelectorAll('.mine').forEach(e=>{e.innerHTML=mkList(mkCells(R[e.dataset.mr]))});
+};
+$('box').addEventListener('click',e=>{
+ const w=e.target.closest('[data-mk]');if(!w||!S)return;
+ const c=R.flatMap(r=>r.clues).find(x=>x.id===w.dataset.mk),b=e.target.closest('[data-mv]'),u=e.target.closest('button')?null:e.target.closest('.un');
+ if(!c||!b&&!u)return;
+ const rs=mkRow(c),i=b?+b.dataset.mi:0,x=b?b.dataset.mv:u.querySelector('.no').textContent,m=rs[i];
+ if(!b&&rs.length>1||!m.of.includes(x))return;
+ mkPut(w,i,v=>{if(m.k==='pick')return v===x?'':x;const a=Array.isArray(v)?v:[],n=a.includes(x)?a.filter(y=>y!==x):[...a,x];return m.k==='many'?m.of.filter(y=>n.includes(y)):n});
+ fx.tick();
+});
+$('box').addEventListener('input',e=>{const w=e.target.closest('[data-mk]');if(w&&S&&e.target.dataset.mi)mkPut(w,+e.target.dataset.mi,()=>e.target.value.trim())});
+$('box').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.mk-w'))e.target.blur()});
+/* 자물쇠에 넣던 답. 창을 닫거나 ‘수첩’을 보고 와도 그대로 남고, 자물쇠가 열리면 지워진다. */
+const kept=l=>((S&&S.draft)||{})[l.id];
+const keepIn=(l,v)=>{if(!S)return;(S.draft||(S.draft={}))[l.id]=v;save()};
 
 /* 대화상자 */
 let onClose=null,cleanups=[];
 const dlg=(html,mount,after)=>{
  cleanups.forEach(f=>f());cleanups=[];
- const b=$('box');b.innerHTML=html;$('ov').hidden=false;onClose=after||null;
+ const b=$('box');b.innerHTML=html;mkPaint();$('ov').hidden=false;onClose=after||null;
  b.querySelectorAll('[data-x]').forEach(x=>x.onclick=close);
  if(mount)mount(b);
- const f=b.querySelector('button');if(f)f.focus({preventScroll:true});
+ const f=[...b.querySelectorAll('button')].find(x=>!x.closest('.mk'));if(f)f.focus({preventScroll:true});
  $('ov').scrollTop=0;
 };
 const close=()=>{if($('ov').hidden)return;cleanups.forEach(f=>f());cleanups=[];$('ov').hidden=true;$('box').innerHTML='';const f=onClose;onClose=null;if(f)f()};
@@ -805,12 +908,12 @@ const UP='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><pa
 const DN='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const OPEN='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#163b41"/><path d="M22 30V20a10 10 0 0 1 19-4" fill="none" stroke="#c9ced0" stroke-width="5" stroke-linecap="round"/><rect x="16" y="30" width="32" height="22" rx="4" fill="#f2c46b"/><rect x="30" y="36" width="4" height="9" rx="2" fill="#8a6420"/></svg>';
 const keyLock=(l,ks)=>{
- let s='';const n=l.len||4;
+ const n=l.len||4;let s=String(kept(l)||'').slice(0,n);
  const draw=()=>{$('sl').innerHTML=Array.from({length:n},(_,i)=>`<span>${esc(s[i]||'')}</span>`).join('')};
  return{html:`<div class="slots" id="sl" aria-live="polite"></div><div class="keys${l.type==='letters'?' abc':''}">${ks.map(k=>k==='del'?'<button type="button" data-k="del">지우기</button>':`<button type="button" data-k="${k}">${k}</button>`).join('')}</div><button type="button" class="go" id="try">${esc(l.button||'열어 보기')}</button>`,
  mount:sub=>{
   draw();
-  const press=k=>{if(k==='del')s=s.slice(0,-1);else if(s.length<n)s+=k;draw();fx.tick()};
+  const press=k=>{if(k==='del')s=s.slice(0,-1);else if(s.length<n)s+=k;keepIn(l,s);draw();fx.tick()};
   document.querySelectorAll('#lk [data-k]').forEach(b=>b.onclick=()=>press(b.dataset.k));
   $('try').onclick=()=>sub(s);
   const kd=e=>{const k=e.key.toUpperCase();if(e.key==='Backspace')press('del');else if(e.key==='Enter')sub(s);else if(k.length===1&&ks.includes(k))press(k)};
@@ -819,26 +922,26 @@ const keyLock=(l,ks)=>{
 };
 const LOCKS={
  dial:l=>{
-  const ch=Array.from(l.chars||'0123456789'),v=Array(l.len||3).fill(0);
-  return{html:`<div class="wheels">${v.map((_,i)=>`<div class="wh" style="--c:${esc((l.colors||[])[i]||'#f4f1ea')}"><button type="button" data-w="${i}" data-d="1" aria-label="${i+1}번째 칸 올리기">${UP}</button><output id="w${i}">${esc(ch[0])}</output><button type="button" data-w="${i}" data-d="-1" aria-label="${i+1}번째 칸 내리기">${DN}</button>${l.labels?`<small>${esc(l.labels[i]||'')}</small>`:''}</div>`).join('')}</div><button type="button" class="go" id="try">${esc(l.button||'열어 보기')}</button>`,
-  mount:sub=>{document.querySelectorAll('#lk [data-w]').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;v[i]=(v[i]+(+b.dataset.d)+ch.length)%ch.length;$('w'+i).textContent=ch[v[i]];fx.tick()});$('try').onclick=()=>sub(v.map(i=>ch[i]).join(''))}};
+  const ch=Array.from(l.chars||'0123456789'),v=Array.from({length:l.len||3},(_,i)=>((kept(l)||[])[i]||0)%ch.length);
+  return{html:`<div class="wheels">${v.map((_,i)=>`<div class="wh" style="--c:${esc((l.colors||[])[i]||'#f4f1ea')}"><button type="button" data-w="${i}" data-d="1" aria-label="${i+1}번째 칸 올리기">${UP}</button><output id="w${i}">${esc(ch[v[i]])}</output><button type="button" data-w="${i}" data-d="-1" aria-label="${i+1}번째 칸 내리기">${DN}</button>${l.labels?`<small>${esc(l.labels[i]||'')}</small>`:''}</div>`).join('')}</div><button type="button" class="go" id="try">${esc(l.button||'열어 보기')}</button>`,
+  mount:sub=>{document.querySelectorAll('#lk [data-w]').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;v[i]=(v[i]+(+b.dataset.d)+ch.length)%ch.length;$('w'+i).textContent=ch[v[i]];keepIn(l,v);fx.tick()});$('try').onclick=()=>sub(v.map(i=>ch[i]).join(''))}};
  },
  keypad:l=>keyLock(l,[...'123456789','del','0']),
  letters:l=>keyLock(l,[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ','del']),
  clock:l=>{
-  let[h,m]=String(l.start||'12:00').split(':').map(Number);
+  let[h,m]=String(kept(l)||l.start||'12:00').split(':').map(Number);
   const draw=()=>{$('ckh').innerHTML=hands(100,100,h,m,84);$('dg').textContent=`${h}:${pad(m)}`};
   return{html:`<svg class="ck" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#1a2326"/><circle cx="100" cy="100" r="88" fill="url(#gDial)"/>${ticks(100,100,88)}${nums(100,100,64)}<g id="ckh"></g><circle cx="100" cy="100" r="6" fill="#1a2326"/></svg><p class="dig" id="dg" aria-live="polite"></p><div class="ctl"><span>시</span><button type="button" data-c="h" data-d="-1" aria-label="한 시간 뒤로">−</button><button type="button" data-c="h" data-d="1" aria-label="한 시간 앞으로">+</button><span>분</span><button type="button" data-c="m" data-d="-5" aria-label="5분 뒤로">−</button><button type="button" data-c="m" data-d="5" aria-label="5분 앞으로">+</button></div><button type="button" class="go" id="try">${esc(l.button||'열어 보기')}</button>`,
-  mount:sub=>{draw();document.querySelectorAll('#lk [data-c]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;if(b.dataset.c==='h')h=(h-1+d+12)%12+1;else{m+=d;if(m>=60){m-=60;h=h%12+1}if(m<0){m+=60;h=h===1?12:h-1}}draw();fx.tick()});$('try').onclick=()=>sub(`${h}:${pad(m)}`)}};
+  mount:sub=>{draw();document.querySelectorAll('#lk [data-c]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;if(b.dataset.c==='h')h=(h-1+d+12)%12+1;else{m+=d;if(m>=60){m-=60;h=h%12+1}if(m<0){m+=60;h=h===1?12:h-1}}keepIn(l,`${h}:${pad(m)}`);draw();fx.tick()});$('try').onclick=()=>sub(`${h}:${pad(m)}`)}};
  },
  choice:l=>{
-  let sel=-1;
+  let sel=l.options[kept(l)]?kept(l):-1;
   return{empty:()=>sel<0,
-  html:`<div class="pick">${l.options.map((o,i)=>`<button type="button" data-o="${i}" aria-pressed="false">${o.art?`<svg viewBox="0 0 60 80" aria-hidden="true"><use href="#${esc(o.art)}"/></svg>`:''}<b>${esc(o.name)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}</button>`).join('')}</div><button type="button" class="go" id="try" disabled>${esc(l.button||'이걸로 정했다')}</button>`,
-  mount:sub=>{const bs=document.querySelectorAll('#lk [data-o]');bs.forEach(b=>b.onclick=()=>{sel=+b.dataset.o;bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(!((S.cool[l.id]||0)>Date.now()))$('try').disabled=false;fx.tick()});$('try').onclick=()=>{if(sel>=0)sub(l.options[sel].name)}}};
+  html:`<div class="pick">${l.options.map((o,i)=>`<button type="button" data-o="${i}" aria-pressed="${i===sel}">${o.art?`<svg viewBox="0 0 60 80" aria-hidden="true"><use href="#${esc(o.art)}"/></svg>`:''}<b>${esc(o.name)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}</button>`).join('')}</div><button type="button" class="go" id="try"${sel<0?' disabled':''}>${esc(l.button||'이걸로 정했다')}</button>`,
+  mount:sub=>{const bs=document.querySelectorAll('#lk [data-o]');bs.forEach(b=>b.onclick=()=>{sel=+b.dataset.o;keepIn(l,sel);bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(!((S.cool[l.id]||0)>Date.now()))$('try').disabled=false;fx.tick()});$('try').onclick=()=>{if(sel>=0)sub(l.options[sel].name)}}};
  },
  text:l=>({html:`<input id="ans" autocomplete="off" aria-label="정답" placeholder="정답을 입력하세요"><button type="button" class="go" id="try">${esc(l.button||'열어 보기')}</button>`,
-  mount:sub=>{const i=$('ans');i.onkeydown=e=>{if(e.key==='Enter')sub(i.value)};$('try').onclick=()=>sub(i.value)}})
+  mount:sub=>{const i=$('ans');i.value=kept(l)||'';i.oninput=()=>keepIn(l,i.value);i.onkeydown=e=>{if(e.key==='Enter')sub(i.value)};$('try').onclick=()=>sub(i.value)}})
 };
 const NO=['꿈쩍도 하지 않는다. 다시 생각해 보자.','덜컥 걸리기만 한다. 단서를 다시 읽어 보자.','아무 일도 일어나지 않는다.'];
 
@@ -851,7 +954,7 @@ const openGuide=start=>dlg(`<button type="button" class="cl" ${start?'id="gx" ar
 const sawGuide=()=>{try{return !!localStorage.getItem(SAW)}catch(e){return false}};
 const openLock=l=>{
  const u=(LOCKS[l.type]||LOCKS.text)(l);
- dlg(`<p class="where">자물쇠</p><h3 id="dt">${esc(l.title)}</h3>${l.prompt?`<p class="pr">${fmt(l.prompt)}</p>`:''}${howTo(l)}<div id="lk">${u.html}</div><p id="msg" role="alert"></p><div class="row"><button type="button" id="bh">힌트 보기</button><button type="button" data-x>닫기</button></div>`,()=>{
+ dlg(`<p class="where">자물쇠</p><h3 id="dt">${esc(l.title)}</h3>${l.prompt?`<p class="pr">${fmt(l.prompt)}</p>`:''}${howTo(l)}${mkMine(R[S.room],l)}<div id="lk">${u.html}</div><p id="msg" role="alert"></p><div class="row tri"><button type="button" id="bh">힌트 보기</button><button type="button" id="bn">수첩 보기</button><button type="button" data-x>닫기</button></div>`,()=>{
   const msg=t=>{$('msg').textContent=t};
   const freeze=()=>{const b=$('try');let t=0;const run=()=>{const left=Math.ceil(((S.cool[l.id]||0)-Date.now())/1000);if(left>0){b.disabled=true;msg(`문이 얼어붙었다. ${left}초 뒤에 다시 고를 수 있다.`)}else{clearInterval(t);b.disabled=u.empty?u.empty():false;msg('')}};t=setInterval(run,250);cleanups.push(()=>clearInterval(t));run()};
   const sub=val=>{
@@ -865,11 +968,12 @@ const openLock=l=>{
   u.mount(sub);
   if((S.cool[l.id]||0)>Date.now())freeze();
   $('bh').onclick=()=>openHints(l.id);
+  $('bn').onclick=()=>openNote(l);
  },render);
 };
 
 const solved=l=>{
- const r=R[S.room];S.solved[l.id]=1;fx.ok();
+ const r=R[S.room];S.solved[l.id]=1;if(S.draft)delete S.draft[l.id];fx.ok();
  const done=r.locks.every(x=>S.solved[x.id]),last=S.room===R.length-1;
  if(done&&last&&!S.end){S.end=Date.now();report()}
  save();
@@ -895,9 +999,9 @@ const openHints=id=>{
  },render);
 };
 
-const openNote=()=>{
- const parts=R.slice(0,S.reached+1).map(r=>{const cs=r.clues.filter(c=>S.found[c.id]);return cs.length?`<h4>${esc(r.name)}</h4>${cs.map(c=>`<p class="s">${esc(c.title)}</p>${card(c)}`).join('')}`:''}).join('');
- dlg(`<h3 id="dt">수첩</h3>${parts||'<p class="pr">아직 적어 둔 단서가 없다. 장면 속 반짝이는 물건을 눌러 보자.</p>'}<button type="button" class="go" data-x>닫기</button><button type="button" class="ghost" id="rs">처음부터 다시 하기</button>`,()=>{$('rs').onclick=askReset});
+const openNote=back=>{
+ const parts=[R[S.room],...R.slice(0,S.reached+1).filter((r,i)=>i!==S.room).reverse()].map(r=>{const cs=r.clues.filter(c=>S.found[c.id]);return cs.length?`<h4>${esc(r.name)}</h4>${mkMine(r)}${cs.map(c=>`<p class="s">${esc(c.title)}</p>${card(c)}`).join('')}`:''}).join('');
+ dlg(`<h3 id="dt">수첩</h3>${parts||'<p class="pr">아직 적어 둔 단서가 없다. 장면 속 반짝이는 물건을 눌러 보자.</p>'}${back?'<div class="row stick"><button type="button" class="go" id="bk">자물쇠로 돌아가기</button><button type="button" data-x>닫기</button></div>':'<button type="button" class="go" data-x>닫기</button><button type="button" class="ghost" id="rs">처음부터 다시 하기</button>'}`,()=>{if(back)$('bk').onclick=()=>openLock(back);else $('rs').onclick=askReset},render);
 };
 const askReset=()=>dlg(`<h3 id="dt">처음부터 다시 할까?</h3><p class="pr">지금까지 모은 단서와 기록이 지워진다.</p><div class="row"><button type="button" data-x>그만두기</button><button type="button" class="go" id="yes">다시 시작</button></div>`,()=>{$('yes').onclick=()=>{leave();S=null;try{localStorage.removeItem(KEY)}catch(e){}close();showStart()}});
 
@@ -973,7 +1077,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();audio();if(GD.steps&&!sa
 if(GD.goal){$('aim').innerHTML=`<b>목적</b>${fmt(GD.goal)}`;$('aim').hidden=false}
 ['bHow0','bHow'].forEach(x=>{$(x).hidden=!GD.steps;$(x).onclick=()=>openGuide()});
 $('cont').onclick=()=>{audio();enter(S.room)};
-$('bNote').onclick=openNote;
+$('bNote').onclick=()=>openNote();
 $('bHint').onclick=()=>openHints();
 const sndUI=()=>{$('bSnd').classList.toggle('mute',!sndOn);$('bSnd').setAttribute('aria-label',sndOn?'소리 끄기':'소리 켜기')};
 $('bSnd').onclick=()=>{sndOn=!sndOn;try{localStorage.setItem(KEY+':snd',sndOn?'1':'0')}catch(e){}sndUI();if(sndOn)fx.find()};
